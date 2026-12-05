@@ -1,0 +1,13 @@
+.updateDialog .deliveryHead h2 { font-size: 22px; }
+.updateDialog .deliveryBody > p:first-child { margin-top: 0; }
+.updateVersions { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-block: 20px; color: var(--muted); }
+.updateVersions span { display: grid; gap: 6px; font-size: 14px; }
+.updateVersions b { color: var(--ink); font-size: 18px; }
+.updateNotes { margin-block-start: 20px; border-top: 1px solid var(--rule); padding-block-start: 16px; }
+.updateNotes summary { cursor: pointer; }
+.updateNotes p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14px; }
+.updateProgress { margin-block-start: 20px; }
+.updateProgress progress { display: block; width: 100%; height: 12px; accent-color: var(--orangeDark); }
+.updateProgress small { display: block; margin-top: 8px; color: var(--muted); }
+.updateError { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.updateDialog .deliveryFoot { flex-wrap: wrap; }

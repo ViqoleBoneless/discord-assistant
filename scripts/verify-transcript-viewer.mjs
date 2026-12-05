@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {resolve,dirname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {unzipSync} from 'fflate';
+import {makeBackup,advancePage} from '../src/backups.ts';
+import {exportBackup} from '../src/backup-export.ts';
+const root=resolve('qa-results/transcript-scroll');
+let job=makeBackup('1',{id:'2',name:'Topluluk arşivi'},[{id:'3',name:'genel'},{id:'5',name:'duyurular'}],false);
+const pages=[];
+const avatar='a'.repeat(32);
+const avatarPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=','base64');
+for(const channel of ['3','5']) {
+  const rows=Array.from({length:channel==='3'?100:3},(_,i)=>({id:String((channel==='3'?200:300)-i),timestamp:'2026-11-08T10:00:00Z',author:{id:channel==='3'?'1':'6',username:'DemoMember',avatar:channel==='3'?avatar:undefined},content:i===0?'**Ortak arama** <script>window.injected=true</script> [link](javascript:alert(1))':'Sohbet mesajı '+i,embeds:i===1?[{title:'Duyuru',description:'**Yeni içerik**',fields:[{name:'Durum',value:'Hazır'}]}]:[],components:i===2?[{type:10,content:'Components V2 metni'}]:[]}));
+  const step=advancePage(job,channel,rows);job=step.job;pages.push(step.page);
+}
+const older=advancePage(job,'3', [{id:'99',timestamp:'2026-11-08T09:00:00Z',author:{id:'1',username:'DemoMember',avatar},content:'Konuşmanın ilk mesajı'}]);
+job=older.job;pages.push(older.page);
+job.phase='done';
+const files=unzipSync((await exportBackup(job,pages,[],{transport:async()=>new Response(avatarPng,{headers:{'content-type':'image/png'}})})).bytes);
+assert.deepEqual(Object.keys(files).filter(name=>name.endsWith('.html')),['index.html']);
+for(const [name,data] of Object.entries(files)){const path=resolve(root,name);await mkdir(dirname(path),{recursive:true});await writeFile(path,data);}
+const {default:puppeteer}=await import(pathToFileURL(process.env.STUDIO_PUPPETEER).href);
+const browser=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+try{
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setRequestInterception(true);page.on('request',r=>/^https?:/.test(r.url())?r.abort():r.continue());
+  await page.setViewport({width:1200,height:850});
+  await page.goto(pathToFileURL(resolve(root,'index.html')).href);
+  await page.waitForSelector('#message-99');
+  await page.waitForFunction(()=>document.querySelectorAll('.transcriptMessage').length===101);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#message-99 .avatar img')].some(img=>img.complete&&img.naturalWidth>0));
+  assert.equal(await page.$('[id=prev], [id=next]'),null);
+  assert.equal(await page.$eval('#status',el=>el.textContent),'104 mesaj');
+  assert.equal(await page.$eval('html',el=>getComputedStyle(el).colorScheme),'light');
+  await page.evaluate(()=>{window.firstMessage=document.getElementById('message-99');window.scrollTo(0,document.body.scrollHeight);});
+  await page.waitForSelector('#message-300');
+  assert.equal(await page.evaluate(()=>window.firstMessage===document.getElementById('message-99')),true);
+  assert.equal(await page.$$eval('.transcriptMessage',els=>els.length),104);
+  assert.equal(await page.$$eval('.dateDivider',els=>els.length),2);
+  assert.equal(await page.evaluate(()=>window.injected),undefined);
+  assert.equal(await page.$('a[href^="javascript:"]'),null);
+  await page.reload();
+  await page.waitForSelector('#message-99');
+  await page.type('#query','Ortak arama');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('2 sonuç'));
+  await page.click('#analysisButton');
+  assert.equal(await page.$eval('#analysis',el=>el.hidden),false);
+  await page.waitForSelector('#report .bar');
+  assert.match(await page.$eval('#report',el=>el.textContent),/Günlük mesajlar/);
+  assert.match(await page.$eval('#report',el=>el.textContent),/DemoMember · 1/);
+  assert.match(await page.$eval('#report',el=>el.textContent),/DemoMember · 6/);
+  assert.ok(await page.$$eval('.bar',els=>els.some(el=>parseFloat(el.style.width)>0)));
+  await page.screenshot({path:'qa-results/transcript-analysis.png'});
+  await page.click('#backToMessages');
+  await page.click('[data-channel="5"]');
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('1 sonuç'));
+  assert.match(await page.$eval('#messages',el=>el.textContent),/DemoMember/);
+  await page.setViewport({width:760,height:700});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'qa-results/transcript-viewer.png'});
+  assert.deepEqual(errors,[]);
+  console.log('PASS offline transcript: one HTML, 104 messages in a continuous scroll, profile photo, search, analytics, escaping and responsive layout.');
+}finally{await browser.close();}

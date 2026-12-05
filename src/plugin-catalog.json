@@ -1,0 +1,62 @@
+[
+  {
+    "id": "activityAboveAccountPanel",
+    "name": "ActivityAboveAccountPanel",
+    "author": "AutumnVN",
+    "description": "Etkinlik kartlarını hesap panelinin üzerinde gösterir.",
+    "repo": "https://github.com/AutumnVN/userplugins",
+    "url": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/activityAboveAccountPanel.tsx",
+    "category": "Araçlar",
+    "license": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/LICENSE"
+  },
+  {
+    "id": "cleanChannelName",
+    "name": "CleanChannelName",
+    "author": "AutumnVN",
+    "description": "Kanal adlarındaki dekoratif karakterleri kendi istemcinizde sadeleştirir.",
+    "repo": "https://github.com/AutumnVN/userplugins",
+    "url": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/cleanChannelName.ts",
+    "category": "Sohbet",
+    "license": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/LICENSE"
+  },
+  {
+    "id": "noModalAnimation",
+    "name": "NoModalAnimation",
+    "author": "AutumnVN",
+    "description": "Discord pencerelerinin açılış ve kapanış animasyonlarını kaldırır.",
+    "repo": "https://github.com/AutumnVN/userplugins",
+    "url": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/noModalAnimation.ts",
+    "category": "Araçlar",
+    "license": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/LICENSE"
+  },
+  {
+    "id": "noAutoChannelNotificationSettings",
+    "name": "NoAutoChannelNotificationSettings",
+    "author": "AutumnVN",
+    "description": "Discord'un kanal bildirim tercihlerini otomatik değiştirmesini önler.",
+    "repo": "https://github.com/AutumnVN/userplugins",
+    "url": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/noAutoChannelNotificationSettings.ts",
+    "category": "Gizlilik",
+    "license": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/LICENSE"
+  },
+  {
+    "id": "hideGroupDMs",
+    "name": "HideGroupDMs",
+    "author": "KoriKosmos",
+    "description": "Grup DM'lerini yeni mesaj gelene kadar listeden gizlemek için menü ekler.",
+    "repo": "https://github.com/KoriKosmos/vc-hide-group-dms",
+    "url": "https://raw.githubusercontent.com/KoriKosmos/vc-hide-group-dms/60081336a715e968e65ebf4dcae91a53616e846e/index.tsx",
+    "category": "Sohbet",
+    "license": "https://raw.githubusercontent.com/KoriKosmos/vc-hide-group-dms/60081336a715e968e65ebf4dcae91a53616e846e/LICENSE"
+  },
+  {
+    "id": "counter",
+    "name": "Counter",
+    "author": "AutumnVN",
+    "description": "Sayma kanallarındaki sayı mesajlarına, bir sonraki sayıyı gönderen +1 düğmesi ekler. Gönderim yalnızca tıkladığınızda yapılır.",
+    "repo": "https://github.com/AutumnVN/userplugins",
+    "url": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/counter.tsx",
+    "category": "Sohbet",
+    "license": "https://raw.githubusercontent.com/AutumnVN/userplugins/bb0684edd5f671586132297ea781b641320d5787/LICENSE"
+  }
+]

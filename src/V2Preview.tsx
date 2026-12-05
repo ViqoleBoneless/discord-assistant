@@ -1,0 +1,29 @@
+import {useEffect,useState,type ReactNode} from 'react';
+import {Image as ImageIcon,ExternalLink,Webhook,ImageOff} from 'lucide-react';
+import {previewMediaUrl} from './preview-media';
+import {previewMarkdown,type Inline} from './preview-markdown';
+import type {Block} from './component-blocks';
+import './v2-preview.css';
+function Spoiler({children}:{children:ReactNode}){const [open,setOpen]=useState(false);return <span role="button" tabIndex={0} className="discordSpoiler" aria-expanded={open} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setOpen(!open);}}} onClick={e=>{if(!(e.target as HTMLElement).closest("button"))setOpen(!open);}}>{open?children:<span>Spoiler</span>}</span>;}
+function InlineText({nodes}:{nodes:Inline[]}){return <>{nodes.map((n,i)=>{const children=n.children?<InlineText nodes={n.children}/>:n.text;switch(n.kind){case 'strong':return <strong key={i}>{children}</strong>;case 'bolditalic':return <strong key={i}><em>{children}</em></strong>;case 'em':return <em key={i}>{children}</em>;case 'underline':return <u key={i}>{children}</u>;case 'strike':return <s key={i}>{children}</s>;case 'code':return <code key={i}>{children}</code>;case 'link':return <span key={i} className="discordTextLink" title={n.url}>{children}</span>;case 'spoiler':return <Spoiler key={i}>{children}</Spoiler>;default:return <span key={i}>{children}</span>;}})}</>;}
+export function DiscordMarkdown({text}:{text:string}){return <div className="discordMarkdown" translate="no">{previewMarkdown(text).map((b,i)=>{const body=<InlineText nodes={b.children||[]}/>;if(b.kind==='heading'){if(b.level===1)return <h1 key={i}>{body}</h1>;if(b.level===2)return <h2 key={i}>{body}</h2>;return <h3 key={i}>{body}</h3>;}if(b.kind==='codeblock')return <pre key={i}><code>{b.text}</code></pre>;if(b.kind==='quote')return <blockquote key={i}>{body}</blockquote>;if(b.kind==='list'){const items=b.lines?.map((v,j)=><li key={j}><InlineText nodes={v}/></li>);return b.ordered?<ol key={i}>{items}</ol>:<ul key={i}>{items}</ul>;}if(b.kind==='subtext')return <small key={i}>{body}</small>;if(b.kind==='blank')return <div key={i} className="discordBlank"/>;return <p key={i}>{body}</p>;})}</div>;}
+function Media({url,description='',thumbnail=false,spoiler=false}:{url:string;description?:string;thumbnail?:boolean;spoiler?:boolean}){
+ let source='';try{source=previewMediaUrl(url);}catch{}
+ const [ready,setReady]=useState(''),[failed,setFailed]=useState(''),[retry,setRetry]=useState(0);
+ useEffect(()=>{const timer=setTimeout(()=>setReady(source),350);return()=>clearTimeout(timer);},[source,retry]);
+ const media=<div className={'discordMedia'+(thumbnail?' discordThumbnail':'')}>
+ {source&&ready===source&&failed!==source?<img src={source} alt={description} title={description} referrerPolicy="no-referrer" onError={()=>setFailed(source)}/>:<div className="discordMediaPlaceholder">{failed===source&&source?<ImageOff size={26}/>:<ImageIcon size={26}/>}<span>{!source?'Görsel adresi bekleniyor':failed===source?'Görsel yüklenemedi':'Görsel yükleniyor…'}</span>{failed===source&&source&&<button className="textButton" onClick={()=>{setReady('');setFailed('');setRetry(v=>v+1);}}>Yeniden dene</button>}</div>}
+ </div>;return spoiler?<Spoiler>{media}</Spoiler>:media;
+}
+function RenderBlocks({rows}:{rows:Block[]}){return <>{rows.map((b,i)=>{
+ if(b.type===10)return <DiscordMarkdown key={i} text={b.content}/>;
+ if(b.type===2)return <button key={i} type="button" className="discordLinkButton" disabled={b.disabled} title={b.url} onClick={e=>e.preventDefault()}>{b.emoji?.name&&<span>{b.emoji.name}</span>}{b.label}<ExternalLink size={14}/></button>;
+ if(b.type===14)return <div key={i} className={'discordSeparator space'+(b.spacing||1)}>{b.divider!==false&&<hr/>}</div>;
+ if(b.type===12)return <div key={i} className={'discordGallery count'+b.items.length}>{b.items.map((item:any,j:number)=><Media key={j} url={item.media.url} description={item.description} spoiler={item.spoiler}/>)}</div>;
+ if(b.type===11)return <Media key={i} url={b.media.url} description={b.description} thumbnail spoiler={b.spoiler}/>;
+ if(b.type===9)return <div key={i} className="discordSection"><div className="discordSectionText"><RenderBlocks rows={b.components}/></div><div className="discordAccessory"><RenderBlocks rows={[b.accessory]}/></div></div>;
+ if(b.type===1)return <div key={i} className="discordActionRow"><RenderBlocks rows={b.components}/></div>;
+ if(b.type===17){const container=<div className={'discordContainer'+(b.accent_color!=null?' accented':'')} style={b.accent_color!=null?{borderInlineStartColor:'#'+b.accent_color.toString(16).padStart(6,'0')}:undefined}><RenderBlocks rows={b.components}/></div>;return b.spoiler?<Spoiler key={i}>{container}</Spoiler>:<div className="discordContainerWrap" key={i}>{container}</div>;}
+ return null;
+ })}</>;}
+export function V2Preview({rows}:{rows:Block[]}){const [theme,setTheme]=useState('dark');return <aside className="v2Preview"><div className="v2PreviewHeading"><h3>Mesaj önizlemesi</h3><label className="hookInput">Discord teması<select aria-label="Önizleme teması" value={theme} onChange={e=>setTheme(e.target.value)}><option value="dark">Koyu</option><option value="light">Açık</option></select></label></div><div className="discordMessagePreview" data-discord-theme={theme}><div className="discordMessageAvatar"><Webhook size={22}/></div><div className="discordMessageBody"><div className="discordMessageAuthor">Webhook <span>APP</span></div><div className="discordMessageComponents"><RenderBlocks rows={rows}/></div>{!rows.length&&<p className="discordEmpty">Önizleme için bir blok ekle.</p>}</div></div><p className="resourceHint v2PreviewHint">Görseller otomatik yüklenir. Düğmeler önizlemede bağlantı açmaz.</p></aside>;}

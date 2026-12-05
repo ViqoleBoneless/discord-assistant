@@ -1,0 +1,6 @@
+{
+  "identifier": "window-lifecycle",
+  "description": "Sistem tepsisinden gelen çıkış isteğini çalışma alanına iletir.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

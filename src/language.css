@@ -1,0 +1,8 @@
+.languageSwitch { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--muted); font-size: 12px; }
+.languageSwitch button { min-width: 32px; min-height: 34px; padding: 5px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+.languageSwitch button[aria-pressed="true"] { color: var(--ink); background: var(--rule); }
+.languageSwitch button:hover { color: var(--ink); }
+.languageSwitchLogin { position: absolute; top: 14px; right: 96px; z-index: 3; }
+.loginScreen { position: relative; }
+main > header > .languageSwitch { margin-left: 12px; }
+@media (max-width: 600px) { main > header > .languageSwitch { margin-left: 4px; } .languageSwitchLogin { right: 52px; top: 10px; } }

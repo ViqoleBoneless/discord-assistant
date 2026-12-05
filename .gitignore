@@ -1,0 +1,42 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Generated packages, previews, and QA output
+/releases/
+/qa-results/
+/build/
+/audit/
+/.impeccable/
+*.log
+*.[eE][xX][eE]
+*.[eE][xX][eE].sha256
+/*.zip
+/*.zip.sha256
+/*.png
+/DiscordAsistan.html
+/DiscordAsistan Studio.html
+/TEMIZLIK-RAPORU.json
+
+# Local credentials and user data
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+/vault/
+/library/
+/accounts/
+/sessions/
+
+# Local caches and editor files
+__pycache__/
+*.pyc
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.swp

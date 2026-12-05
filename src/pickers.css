@@ -1,0 +1,31 @@
+.entityAvatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:#e7e4db;color:#6a5e4c;overflow:hidden;font-size:12px;font-weight:600}.entityAvatar img{width:100%;height:100%;object-fit:cover}.guildPicker{min-width:0}.pickerLabel{display:block;font-size:11px;font-weight:600;margin-bottom:8px;color:var(--muted)}.pickerTrigger{width:100%;min-height:62px;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 13px;border:1px solid var(--rule);background:var(--surface);border-radius:10px}.pickerTrigger>span:nth-last-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pickerTrigger small,.pickerOptions small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.pickerPopover{position:absolute;top:calc(100% + 4px);inset-inline:0;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 55px #16221e25;padding:10px;z-index:15}.pickerSearch{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:8px}.pickerSearch input{width:100%;min-width:0;border:0;outline:none;background:none;padding:7px}.pickerOptions{max-height:min(65dvh, calc(310px + var(--workspace-list-growth, 0px)));overflow:auto;padding-top:5px}.pickerOptions button{display:flex;align-items:center;text-align:left;width:100%;gap:10px;padding:9px;border-radius:7px}.pickerOptions button:hover,.pickerOptions button[aria-pressed=true]{background:#eeeae1}.pickerOptions button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.pickerDismiss{width:100%;padding:9px;color:var(--muted);font-size:11px;border-top:1px solid var(--rule)}.selectionToolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0;padding:10px 0;border-block:1px solid var(--rule);font-size:12px}.selectionToolbar small{color:var(--muted)}.selectionToolbar>div{display:flex;gap:6px;flex-wrap:wrap}.selectionToolbar button{font-size:11px;padding:7px 10px;background:var(--surface);border:1px solid var(--rule);border-radius:6px}.entitySearch{display:flex;gap:10px;align-items:center;background:var(--surface);padding:12px 14px;border:1px solid var(--rule);border-radius:9px;margin:12px 0}.entitySearch input{width:100%;min-width:0;border:0;background:none;outline:none;font-size:13px}.entityRow{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}.entityRow>span:last-child{flex:1}.entityRow small{display:block;color:var(--muted);margin-top:5px;font-size:10px}.entityRow:has(input:checked){border-color:#b47754;background:#fff3e7}.entityBadge{font-size:10px;color:#9f602b}.dmRecipients .entityAvatar{display:inline-flex}.dmRecipients{max-height:calc(440px + var(--workspace-list-growth, 0px));overflow:auto}.guildList .entityAvatar{width:30px;height:30px;flex-basis:30px;border-radius:9px}.guildList input{width:100%;padding:11px;border:1px solid var(--rule);border-radius:7px;margin-bottom:8px}.autoLoadHint{font-size:12px;color:var(--muted);padding:16px;border:1px dashed var(--rule);border-radius:9px}
+
+.pickerAnchor {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.pickerControlsWithAction {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.pickerTrigger > svg {
+  flex: none;
+}
+.guildPicker + :is(.primary, .textButton) {
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .pickerControlsWithAction {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1600px) {
+  .pickerOptions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    column-gap: 8px;
+  }
+  .pickerOptions > p { grid-column: 1 / -1; }
+}

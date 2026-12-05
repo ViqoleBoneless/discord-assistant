@@ -1,0 +1,115 @@
+import {revealTool} from "./ui-navigation.mjs";
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL(process.env.STUDIO_PUPPETEER).href);
+const browser=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+try {
+  const p=await browser.newPage(),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.setRequestInterception(true);
+  p.on('request',r=>/^https?:/.test(r.url())?r.abort():r.continue());
+  await p.evaluateOnNewDocument(()=>{
+    window.isTauri=true;window.calls=[];
+    const entry={id:'fixture-archive',name:'Yerel QA arşivi',count:2,imported:Date.now()};
+    window.__TAURI_INTERNALS__={invoke:async(cmd,args={})=>{
+      window.calls.push({cmd,args});
+      if(cmd==='library')return [entry];
+      if(cmd==='vault_list')return [];
+      if(cmd==='open_archive')return {entry,messages:[{author:'Ada',text:'korunacak mesaj',date:'2026-11-05T10:00:00Z'},{author:'DemoMember',text:'başka mesaj',date:'2026-11-06T10:00:00Z'}]};
+      if(cmd==='presence_status')return {connected:false,application_id:null};
+      if(cmd==='manager_disconnect')return;
+      if(cmd==='native_request'){
+        const r=args.request,json=v=>({status:200,headers:{'content-type':'application/json'},body:JSON.stringify(v)});
+        if(r.url.endsWith('/users/@me'))return json({id:'300',username:'Yalnız sahte hesap'});
+        if(r.url.includes('/users/@me/guilds'))return json([]);
+        if(r.url.endsWith('/users/@me/settings'))return json(JSON.parse(r.body));
+      }
+      throw Error('Unexpected fixture: '+cmd);
+    }};
+  });
+  const click=async text=>{
+    await revealTool(p, text);
+
+    await p.waitForFunction(t=>[...document.querySelectorAll('button')].some(b=>b.offsetWidth&&!b.disabled&&(b.textContent.trim()===t||b.getAttribute('aria-label')===t)),{},text);
+    await p.evaluate(t=>[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&!b.disabled&&(b.textContent.trim()===t||b.getAttribute('aria-label')===t)).click(),text);
+  };
+  const chord=async(...keys)=>{for(const key of keys.slice(0,-1))await p.keyboard.down(key);await p.keyboard.press(keys.at(-1));for(const key of keys.slice(0,-1).reverse())await p.keyboard.up(key);};
+  const contrast=selector=>p.$eval(selector,e=>{
+    const luminance=rgb=>{
+      const c=rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4});
+      return c[0]*0.2126+c[1]*0.7152+c[2]*0.0722;
+    };
+    const s=getComputedStyle(e),a=luminance(s.color),b=luminance(s.backgroundColor);
+    return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+  });
+  await p.setViewport({width:1200,height:810});
+  await p.goto(pathToFileURL(resolve('DiscordAsistan.html')).href);
+  await click('Hesap bağlamadan devam et');
+  await p.waitForSelector('.sidebar',{visible:true});
+  assert.equal(await p.$eval('.sidebar button[title="Discord hesabı gerektirir"]',b=>b.disabled),true);
+  await chord('Control','KeyK');
+  await p.waitForSelector('.commandPalette[open]');
+  assert.equal(await p.$$eval('.commandPalette button',bs=>bs.some(b=>b.textContent==='Sunucu Yönetimi')),false);
+  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
+  await p.waitForFunction(()=>document.querySelector('main>header b').textContent==='Arşivler');
+  await p.click('.record');
+  await p.waitForFunction(()=>document.querySelector('.headingRow h1')?.textContent==='Yerel QA arşivi');
+  await p.type('input[aria-label="Mesaj veya kişi ara"]','korunacak');
+  await chord('Control','KeyF');
+  assert.equal(await p.$eval('.headingRow h1',e=>e.textContent),'Yerel QA arşivi');
+  assert.equal(await p.$eval('input[aria-label="Mesaj veya kişi ara"]',e=>e.value),'korunacak');
+  assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Mesaj veya kişi ara');
+  await click('Ayarlar');
+  await chord('Control','Shift','KeyT');
+  await p.waitForSelector('.appTerminal',{visible:true});
+  await p.waitForFunction(()=>window.scrollY===0);
+  assert.ok(await p.$eval('input[aria-label="Uygulama komutu"]',e=>e.getBoundingClientRect().bottom<=innerHeight),'Terminal input remains in viewport');
+  await p.type('input[aria-label="Uygulama komutu"]','git ar');await p.keyboard.press('Tab');
+  assert.equal(await p.$eval('input[aria-label="Uygulama komutu"]',e=>e.value),'git arşivler');
+  assert.equal(await p.$eval('main>header b',e=>e.textContent),'Terminal');
+  await chord('Control','Shift','KeyT');
+  assert.equal(await p.$eval('main>header b',e=>e.textContent),'Ayarlar');
+  await chord('Control','KeyK');await p.type('.commandPalette input','hiçbiraraçyok');
+  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
+  assert.ok(await p.$('.commandPalette[open]'));await p.keyboard.press('Escape');
+  await click('GeceDüşük ışık için');
+  await click('Webhook Studio');
+  assert.ok(await contrast('.hookTabs button[aria-pressed="true"]')>=4.5,'Dark selected tab contrast');
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('studio-task-navigation',{detail:{page:'Discord',view:'Sunucular'}})));
+  await p.waitForSelector('.toast');
+  assert.ok(await contrast('.toast')>=4.5,'Dark notification contrast');
+  await click('Bildirimi kapat');await click('Ayarlar');
+  await p.setViewport({width:760,height:580});
+  await click('Menü');
+  assert.ok(await p.$('.sidebar.open'));
+  await p.click('.menuBackdrop',{offset:{x:650,y:200}});
+  await p.waitForFunction(()=>!document.querySelector('.sidebar.open'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=760));
+  await p.screenshot({path:'QA-2.13-Dar-Pencere.png'});
+  await p.setViewport({width:1200,height:810});
+  await click('Rich Presence');
+  await p.click('.customStatus summary');
+  assert.equal(await p.$eval('.customStatus .primary',b=>b.disabled),true);
+  assert.equal(await p.evaluate(()=>window.calls.filter(c=>c.cmd==='native_request'||c.cmd==='vault_open').length),0);
+  await click('Discord hesabını bağla');
+  await p.waitForSelector('#loginToken',{visible:true});
+  await p.click('.loginAdvanced summary');
+  const colors=await p.$eval('.loginAdvanced select',e=>({color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
+  assert.notEqual(colors.color,colors.background);
+  await p.type('#loginToken','fixture-only');await click('Giriş yap');
+  await p.waitForSelector('.sidebar',{visible:true});
+  await click('Rich Presence');await p.click('.customStatus summary');
+  await p.type('.customStatus label:first-child input','Yalnız yerel test');
+  await click('Durum değişikliğini incele');await p.waitForSelector('dialog[open]');
+  assert.equal(await p.evaluate(()=>window.calls.filter(c=>c.cmd==='native_request'&&c.args.request.method==='PATCH').length),0);
+  await click('Vazgeç');
+  await click('Durum değişikliğini incele');await p.type('dialog[open] input','ONAYLA');await click('Onaylanan işlemi uygula');
+  await p.waitForFunction(()=>document.querySelector('dialog[open]')?.textContent.includes('Discord özel durum değişikliğini onayladı.'));
+  assert.equal(await p.evaluate(()=>window.calls.filter(c=>c.cmd==='native_request'&&c.args.request.method==='PATCH').length),1);
+  await click('Kapat');
+  assert.ok(await contrast('.customStatus .primary')>=4.5,'Dark action contrast');
+  await p.screenshot({path:'QA-2.13-Ozel-Durum.png'});
+  assert.deepEqual(errors,[]);
+  console.log('PASS: no-account local workspace makes zero account/network calls; Ctrl+F preserves archive and query; palette arrows/empty/Escape; terminal shortcut/Tab; 760px menu dismissal; dark login selector; custom status cancel and explicit approval use fixture only.');
+} finally {await browser.close();}

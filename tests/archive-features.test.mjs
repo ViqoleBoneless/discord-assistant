@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {encryptArchive,decryptArchive} from '../src/archive-crypto.ts';
+import {makeBackup,makeIncremental,advancePage} from '../src/backups.ts';
+import {relatedBackups} from '../src/backup-reader.ts';
+import {compareSnapshots} from '../src/snapshot-diff.ts';
+import {DiscordClient,DiscordError} from '../src/discord.ts';
+import {discoverBackupThreads} from '../src/discovery.ts';
+import {validateComponents} from '../src/webhook-components.ts';
+import {editableWebhookMessage,validate} from '../src/webhook.ts';
+const message=id=>({id:String(id),channel_id:'4',content:'Deneme '+id,timestamp:'2026-11-09T10:00:00Z',author:{id:'2',username:'Deniz'},attachments:[]});
+const backup=()=>makeBackup('2',{id:'3',name:'Fixture'},[{id:'4',name:'genel'}],true,Date.parse('2026-11-09T10:00:00Z'));
+function writer(){const w={parts:[],committed:false,aborted:false,max:0,async write(b){w.parts.push(b.slice());w.max=Math.max(w.max,b.length);},async close(){w.committed=true;},async abort(){w.parts=[];w.aborted=true;}};return w;}
+test('Artımlı sınır önceki exclusive üst sınırdan başlar; eski mesajlar yeniden kaydedilmez',()=>{
+ const original=backup();original.phase='done';original.channels[0].status='done';original.upper='500';const source=structuredClone(original),next=makeIncremental(source,original.created+1000);
+ assert.deepEqual(source,original);assert.equal(next.incremental.lower,'500');assert.equal(next.incremental.previous,source.id);assert.notEqual(next.id,source.id);
+ const result=advancePage(next,'4',[message(502),message(501),message(500),message(499)]);
+ assert.deepEqual(result.page.messages.map(m=>m.id),['502','501','500']);assert.equal(result.job.channels[0].status,'done');assert.equal(result.job.channels[0].cursor,'499');
+ assert.deepEqual(relatedBackups(next,[next,original]).map(j=>j.id),[original.id,next.id]);
+ assert.throws(()=>relatedBackups(next,[next]),/ilk yedeği eksik/);
+ const fork=makeIncremental(source,original.created+2000);assert.throws(()=>relatedBackups(next,[original,next,fork]),/çakışan/);
+});
+test('Filtrelenmiş boş sayfa ham imleci ilerletir; tarih ve gönderen kapsamı korunur',()=>{
+ const j=backup();j.upper='1000';j.channels[0].cursor='1000';j.filter={author:'99',from:'2026-11-01',to:'2026-11-30',keyword:'deneme'};
+ const first=advancePage(j,'4',Array.from({length:100},(_,i)=>message(999-i)));assert.equal(first.page.messages.length,0);assert.equal(first.job.channels[0].cursor,'900');assert.equal(first.job.channels[0].status,'pending');
+ const second=advancePage(first.job,'4',[{...message(899),author:{id:'99',username:'Other'}}]);assert.equal(second.page.messages.length,1);assert.equal(second.job.channels[0].messages,1);
+});
+test('Çok parçalı AES-GCM arşivi baytları korur; yanlış parola, bozuk, eksik ve eklenmiş veri commit edilmez',async()=>{
+ const source=new File([new Uint8Array(2*1024*1024+17).fill(42)],'fixture.zip'),encrypted=writer(),secret='çok uzun arşiv parolası';await encryptArchive(source,secret,encrypted);assert.ok(encrypted.committed);assert.ok(encrypted.max<=1024*1024+16);
+ const file=new File(encrypted.parts,'fixture.darchive'),plain=writer();await decryptArchive(file,secret,plain);assert.ok(plain.committed);assert.deepEqual(new Uint8Array(await new Blob(plain.parts).arrayBuffer()),new Uint8Array(await source.arrayBuffer()));
+ const bad=new Uint8Array(await file.arrayBuffer());bad[bad.length-25]^=1;
+ for(const [f,p] of [[file,'yanlış parola'],[new File([bad],'bad'),secret],[new File([await file.slice(0,file.size-1).arrayBuffer()],'short'),secret],[new File([file,new Uint8Array([1])],'extra'),secret]]){const out=writer();await assert.rejects(decryptArchive(f,p,out));assert.equal(out.committed,false);assert.equal(out.aborted,true);assert.equal(out.parts.length,0);}
+});
+test('Önceden iptal edilen şifreleme ve zayıf parola çıktı bırakmaz',async()=>{const c=new AbortController();c.abort();for(const password of ['short','long enough password']){const out=writer();await assert.rejects(encryptArchive(new File(['abc'],'a.zip'),password,out,c.signal));assert.equal(out.committed,false);assert.equal(out.aborted,true);}});
+const template=()=>({format:'discord-assistant-template',version:1,source_guild_id:'3',name:'Fixture',roles:[{id:'3',name:'@everyone',position:0,color:0,permissions:'0',hoist:false,mentionable:false}],channels:[{id:'4',name:'general',type:0,position:0,permission_overwrites:[]}]});
+test('Görüntü karşılaştırması rol/kanal/izin farklarını kimlikle ayırır; farklı sunucuları reddeder',()=>{const a=template(),b=structuredClone(a);b.roles[0].permissions='1024';b.channels[0].topic='new';b.channels.push({...b.channels[0],id:'5',name:'new'});const diff=compareSnapshots(a,b);assert.equal(diff.length,3);assert.equal(diff[0].fields[0].restorable,true);assert.equal(diff[1].fields[0].restorable,false);assert.equal(diff[2].change,'added');b.source_guild_id='9';assert.throws(()=>compareSnapshots(a,b),/aynı sunucu/);});
+test('Geri yükleme canlı driftte sıfır yazma yapar; doğru eski alanı bir kez PATCH edip makbuzu doğrular',async()=>{
+ const a=template(),b=structuredClone(a);b.roles[0].permissions='1024';const row=compareSnapshots(a,b)[0],calls=[];let live='2048';const api=new DiscordClient('fixture-only',async(url,init)=>{calls.push(init.method);const r={...b.roles[0],permissions:live};if(init.method==='PATCH'){assert.deepEqual(JSON.parse(init.body),{permissions:'0'});return Response.json({...r,permissions:'0'});}return Response.json([r]);});
+ await assert.rejects(api.restoreSnapshotFields('3',row,new AbortController().signal),/Canlı değer değişti/);assert.deepEqual(calls,['GET']);calls.length=0;live='1024';await api.restoreSnapshotFields('3',row,new AbortController().signal);assert.deepEqual(calls,['GET','PATCH']);api.close();
+});
+test('Konu keşfi katılınan özel arşivi bulur, forumda özel rota denemez ve izin eksiklerini raporlar',async()=>{const reads=[],thread={id:'8',guild_id:'3',parent_id:'4',name:'private',type:12};const api={async get(path){reads.push(path);if(path.includes('threads/active'))return {threads:[]};if(path.includes('/4/threads/archived/private'))throw new DiscordError('Forbidden',403);if(path.includes('/4/users/@me/'))return {threads:[thread],has_more:false};return{threads:[],has_more:false};}};const result=await discoverBackupThreads(api,'3',[{id:'4',type:0,name:'text'},{id:'5',type:15,name:'forum'}],new AbortController().signal);assert.equal(result.threads[0].id,'8');assert.equal(result.issues.length,1);assert.ok(!reads.some(p=>p.includes('/5/')&&p.includes('private')));await assert.rejects(discoverBackupThreads({get:async()=>{throw new DiscordError('limit',429);}},'3',[],new AbortController().signal),/limit/);});
+test('Components V2 yalnızca sunum bileşenleri ve HTTPS bağlantı düğmelerini kabul eder',()=>{const good=[{type:17,accent_color:123,components:[{type:10,content:'Duyuru'},{type:1,components:[{type:2,style:5,label:'Git',url:'https://example.com'}]},{type:12,items:[{media:{url:'https://example.com/a.png'}}]}]}];assert.equal(validateComponents(good),good);for(const bad of [[{type:1,components:[{type:2,style:1,label:'Run',custom_id:'x'}]}],[{type:10,content:'a'.repeat(4001)}],[{type:12,items:[{media:{url:'javascript:alert(1)'}}]}],[{type:19,file:{url:'attachment://a'}}]])assert.throws(()=>validateComponents(bad));});
+test('Getirilen webhook embedinde salt okunur Discord alanları ayıklanır; yazılabilir alanlar korunur',()=>{const source={content:'',embeds:[{type:'rich',title:'Title',image:{url:'https://example.com/a.png',proxy_url:'https://proxy.example.com/a',width:100,height:100},footer:{text:'Footer',icon_url:'https://example.com/a.png',proxy_icon_url:'https://proxy.example.com/a'}}]};const draft=editableWebhookMessage(source);validate(draft);assert.deepEqual(draft.embeds[0].image,{url:'https://example.com/a.png'});assert.equal(draft.embeds[0].footer.text,'Footer');assert.equal(source.embeds[0].type,'rich');assert.throws(()=>validate({}));validate({},{attachments:true});assert.throws(()=>validate({username:'x'.repeat(81)},{attachments:true}));});
+test('Kesilen iş listesi yeniden açılışta geri gelir; biten iş kalıcı listeden çıkarılır',async()=>{const data=new Map();globalThis.localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};try{const {taskControls:t}=await import('../src/task-control.ts?persist-test');const release=t.begin({key:'fixture',title:'Yedek',detail:'Genel',route:{page:'Yedek kasası'}});const {taskControls:r}=await import('../src/task-control.ts?restart-test');assert.equal(r.interrupted().length,1);assert.equal(r.snapshot().length,0);release();assert.deepEqual(JSON.parse(data.values().next().value),[]);r.dismiss('fixture');assert.equal(r.interrupted().length,0);}finally{delete globalThis.localStorage;}});

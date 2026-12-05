@@ -1,0 +1,316 @@
+.connectionForm {
+  max-width: 440px;
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.connectionForm h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.connectionForm p,
+.resourceHint,
+.workspaceStatus {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.hookInput select {
+  font: inherit;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  min-width: 0;
+}
+.accountBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--rule);
+}
+.accountBar small,
+.resourceRow small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.discordGrid {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr);
+  gap: 24px;
+}
+.guildList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: start;
+  max-height: 65vh;
+  overflow: auto;
+}
+.guildList button {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.guildList button svg {
+  flex: none;
+}
+.guildList button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.guildList button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--light);
+}
+.guildList button:hover {
+  outline: 1px solid var(--muted);
+  outline-offset: -1px;
+}
+.resourcePanel {
+  min-width: 0;
+}
+.resourceRow {
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.resourceRow > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.resourceRow strong {
+  font-size: 14px;
+}
+.resourceRow button {
+  flex: none;
+}
+.resourceHint {
+  margin: 16px 0;
+}
+.workspaceStatus {
+  margin-top: 20px;
+}
+@media (max-width: 860px) {
+  .discordGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guildList {
+    max-height: 180px;
+  }
+  .accountBar {
+    flex-wrap: wrap;
+  }
+}
+.assistantConfig {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.assistantComposer {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.assistantThread {
+  max-height: 52vh;
+  overflow: auto;
+}
+.assistantThread .user {
+  border-inline-start: 3px solid var(--orange);
+}
+@media (max-width: 720px) {
+  .assistantConfig {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cleaner {
+  margin: 16px 0;
+  padding-block: 12px;
+  border-block: 1px solid var(--rule);
+}
+.cleanerFilters {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.checkLabel {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cleanPreview {
+  max-height: 240px;
+  overflow: auto;
+  margin-block: 16px;
+}
+.cleanerDialog {
+  width: min(620px, calc(100% - 32px));
+}
+@media (max-width: 720px) {
+  .cleanerFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.operationConfirm {
+  margin-top: 20px;
+}
+.memberRoles {
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.memberRoles .fieldTools {
+  margin-block: 16px;
+}
+.jobResult {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.accountBar + .hookTabs {
+  margin-bottom: 24px;
+}
+.archiveFilters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .archiveFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.templateStudio > .primary {
+  margin-top: 16px;
+}
+.templateGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: end;
+}
+.templateList {
+  max-height: calc(240px + var(--workspace-list-growth, 0px));
+  overflow: auto;
+  margin-bottom: 24px;
+}
+.templateScopeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(46%, 16rem));
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.templateScopeRow .checkLabel {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.templateScopeRow .checkLabel > input {
+  flex-shrink: 0;
+}
+.templateScopeRow > input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.transferCheckpoint {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 720px) {
+  .templateGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.conversationHeader { margin: 0 0 22px; }
+.conversationHeader h1 { margin: 0 0 16px; font-size: 30px; line-height: 1.2; letter-spacing: -.03em; }
+.conversationNavigation,
+.serverConversationTools { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.conversationNavigation { padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.conversationSources,
+.conversationTabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+.conversationSources > button,
+.conversationTabs > button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); font-size: 13px; font-weight: 600; min-height: 34px; }
+.conversationSources > button:hover,
+.conversationTabs > button:hover { color: var(--ink); }
+.conversationSources > button[aria-pressed="true"],
+.conversationTabs > button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.conversationNavigation .conversationHistory[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.conversationGrid.discordGrid { grid-template-columns: minmax(145px, 21%) minmax(0, 1fr); gap: 16px; }
+.conversationGrid .guildList button { gap: 9px; }
+.conversationGrid .guildList button .entityAvatar { display: inline-flex; }
+.conversationGrid .resourcePanel { padding: 18px; }
+.conversationGrid .resourcePanel,
+.conversationStudio.dmBackups { container-type: inline-size; }
+.conversationPanelTitle { gap: 10px; }
+.conversationPanelTitle h2 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.conversationPanelTitle button { flex: none; }
+.serverConversationTools { margin: 12px 0; }
+.conversationStudio.dmBackups { padding: 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+.dmBackups > .sectionTitle { flex-wrap: wrap; gap: 8px 12px; margin: 0 0 14px; }
+.conversationSearch { margin: 14px 0 0; }
+.conversationList { margin-top: 10px; }
+.conversationRow.resourceRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 0; min-height: 58px; }
+.conversationRow:last-child { border-bottom: 0; }
+.conversationRow .conversationIdentity strong,
+.conversationRow .conversationIdentity small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.conversationRow .conversationIdentity small { margin-top: 2px; }
+.conversationIdentity small span { font-variant-numeric: tabular-nums; }
+.conversationChannelIcon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--muted); background: var(--paper); }
+.channelActions { display: flex; align-items: start; gap: 6px; }
+.conversationRow .conversationReadButton { display: inline-flex; gap: 7px; align-items: center; color: var(--muted); height: 36px; padding-inline: 9px; border: 1px solid var(--rule); border-radius: 8px; white-space: nowrap; }
+.conversationRow .conversationReadButton:hover { background: var(--paper); color: var(--ink); }
+.conversationRow:has(.inlineBackupFeedback) > :is(.channelActions, .inlineChannelBackup) { grid-column: 2 / -1; justify-self: start; }
+.resourceRow > div:first-of-type { min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 520px) {
+  .conversationReadButton span { display: none; }
+}
+@container (max-width: 300px) {
+  .conversationRow > :is(.channelActions, .inlineChannelBackup) { grid-column: 2 / -1; justify-self: start; }
+}
+@container (min-width: 1100px) {
+  .dmBackups .conversationList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+}
+@media (max-width: 700px) {
+  .conversationGrid.discordGrid { grid-template-columns: minmax(0, 1fr); }
+  .conversationGrid .guildList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); max-height: 166px; }
+  .conversationGrid .guildList :is(input, p) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { .resourceRow { flex-wrap: wrap; } }
+
+.dmIdLookup{border:1px solid var(--rule);border-radius:10px;padding:20px;margin:20px 0 28px;background:var(--surface)}.dmIdLookup h3{margin:0}.dmIdLookup .fieldTools{justify-content:flex-start;align-items:flex-end;gap:12px;flex-wrap:wrap}.dmIdLookup .hookInput{flex:1 1 250px;min-width:0;margin:0}.dmIdLookup input{width:100%}

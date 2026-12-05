@@ -1,0 +1,32 @@
+{
+  "productName": "DiscordAsistan",
+  "version": "1.0.0",
+  "identifier": "com.discordasistan.studio",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "DiscordAsistan",
+        "visible": false,
+        "width": 1200,
+        "height": 810,
+        "minWidth": 760,
+        "minHeight": 580
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; media-src 'self' blob:; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; connect-src wss://gateway.discord.gg ipc: http://ipc.localhost https://discord.com/api/v10/ https://generativelanguage.googleapis.com/v1beta/models/"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

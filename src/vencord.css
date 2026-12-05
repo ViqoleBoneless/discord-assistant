@@ -1,0 +1,172 @@
+.vencordInstall {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  border-radius: 12px;
+  background: var(--hero);
+  color: var(--light);
+}
+.sourceBuild{border-top:1px solid var(--rule);margin-top:32px;padding-top:24px;display:grid;gap:18px;min-width:0}
+.sourceConfig{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:end}
+.sourceBuild pre,.aiStep pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(300px + var(--workspace-list-growth, 0px));overflow:auto;background:var(--surface);border:1px solid var(--rule);padding:16px;border-radius:8px;font:12px/1.6 Consolas,monospace}
+.sourceReceipt{padding:20px;border:1px solid var(--rule);border-radius:10px;min-width:0}
+.sourceBuild .resourceRow{flex-wrap:wrap}.sourceBuild .resourceRow small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.aiTools,.aiPlan{margin:24px 0;padding:22px;border:1px solid var(--rule);border-radius:10px;display:grid;gap:16px;min-width:0}
+.aiStep{padding:16px 0;border-bottom:1px solid var(--rule);min-width:0}.aiStep strong{white-space:pre-wrap;overflow-wrap:anywhere}.aiStep small{display:block;margin:8px 0;color:var(--muted)}
+.deliveryBody>p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:700px){.sourceConfig{grid-template-columns:1fr}}
+.vencordInstall .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #d8a58a;
+}
+.vencordInstall h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+.vencordInstall p {
+  max-width: 520px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c0c5cf;
+}
+.vencordInstallActions {
+  display: grid;
+  gap: 14px;
+  flex: none;
+  justify-items: center;
+}
+.vencordInstallActions a {
+  font-size: 11px;
+  color: #e1bdab;
+}
+.vencordReceipt {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 24px 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.vencordReceipt > svg {
+  color: var(--orangeDark);
+  flex: none;
+}
+.vencordReceipt > div {
+  min-width: 0;
+  flex: 1;
+}
+.vencordReceipt strong {
+  font-size: 14px;
+}
+.vencordReceipt small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}
+.vencordRoot {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+}
+.content:has(.vencordInstall) > .sectionTitle > .textButton { flex: none; white-space: nowrap; }
+.vencordPanel {
+  display: grid;
+  gap: 20px;
+  padding: 24px 0;
+  max-width: 900px;
+}
+.vencordPanel > .primary {
+  justify-self: start;
+}
+.vencordPlugins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 370px;
+  overflow: auto;
+  padding: 2px;
+}
+.vencordPlugins > label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 7px;
+  font-size: 13px;
+  min-width: 0;
+}
+.vencordPlugins > label > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.vencordPlugins input {
+  accent-color: var(--orangeDark);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.vencordPlugins svg {
+  color: var(--muted);
+  flex: none;
+}
+.vencordCss {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  font:
+    12px/1.65 Consolas,
+    monospace;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.vencordRecovery {
+  margin-top: 16px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.vencordRecovery h3 {
+  font-size: 16px;
+}
+.vencordRecovery p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 12px 0;
+}
+@media (max-width: 1000px) {
+  .vencordInstall {
+    align-items: start;
+    flex-direction: column;
+    padding: 24px;
+  }
+  .vencordInstallActions {
+    justify-items: start;
+  }
+  .vencordReceipt {
+    flex-wrap: wrap;
+  }
+  .vencordReceipt .textButton {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .vencordPlugins {
+    grid-template-columns: 1fr;
+  }
+}

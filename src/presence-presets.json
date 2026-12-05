@@ -1,0 +1,109 @@
+[
+  {
+    "applicationId": "383226320970055681",
+    "name": "Visual Studio Code",
+    "details": "Geliştiriliyor: DiscordAsistan.exe",
+    "state": "Çalışma Alanı: DiscordAsistanExe (C++)",
+    "large_image": "https://raw.githubusercontent.com/github/explore/main/topics/visual-studio-code/visual-studio-code.png",
+    "large_text": "Visual Studio Code - Native C++",
+    "small_image": "https://cdn-icons-png.flaticon.com/512/6132/6132222.png",
+    "small_text": "C++20 & ImGui",
+    "activity_type": 0
+  },
+  {
+    "applicationId": "1158877933042143272",
+    "name": "Counter-Strike 2",
+    "details": "Premier Modu — Dereceli",
+    "state": "Skor: 11 - 9 (Mirage Haritası)",
+    "large_image": "https://static-cdn.jtvnw.net/ttv-boxart/32399_IGDB-285x380.jpg",
+    "large_text": "Counter-Strike 2",
+    "small_image": "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/730/88e89547eaae58913b7a544c0175752989b52470.jpg",
+    "small_text": "Valve Corporation",
+    "activity_type": 0,
+    "party_current": 5,
+    "party_max": 5
+  },
+  {
+    "applicationId": "700136079562375258",
+    "name": "VALORANT",
+    "details": "Rekabete Dayalı (Ascendant III)",
+    "state": "Skor: 11 - 9 (Ascent Haritası)",
+    "large_image": "https://trackercdn.com/cdn/tracker.gg/valorant/images/agents/jett/icon.png",
+    "large_text": "Jett — Düellocu",
+    "small_image": "https://img.icons8.com/color/512/valorant.png",
+    "small_text": "Riot Games",
+    "activity_type": 0,
+    "party_current": 5,
+    "party_max": 5
+  },
+  {
+    "applicationId": "1402418714716143646",
+    "name": "Grand Theft Auto V",
+    "details": "GTA Online — Los Santos",
+    "state": "Cayo Perico Soygunu Hazırlığı",
+    "large_image": "https://cdn2.unrealengine.com/egs-grandtheftautovpremiumedition-rockstargames-g1a-01-1920x1080-3cae4f3a349c.jpg",
+    "large_text": "Rockstar Games Social Club",
+    "small_image": "https://upload.wikimedia.org/wikipedia/commons/5/53/Rockstar_Games_Logo.svg",
+    "small_text": "Online Oturum",
+    "activity_type": 0,
+    "party_current": 3,
+    "party_max": 4
+  },
+  {
+    "applicationId": "463097721130188830",
+    "name": "YouTube",
+    "details": "C++ & DirectX 11 Oyun Motoru Eğitimi",
+    "state": "Bölüm 12: Shader Programlama",
+    "large_image": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png",
+    "large_text": "YouTube Video Oynatıcı",
+    "small_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/YouTube_social_white_squircle_%282017%29.svg/2048px-YouTube_social_white_squircle_%282017%29.svg.png",
+    "small_text": "İzleniyor",
+    "activity_type": 0
+  },
+  {
+    "applicationId": "383226320970055681",
+    "name": "Twitch",
+    "details": "🔴 CANLI YAYIN: Dereceli Maçlar",
+    "state": "Canlı Sohbet & Eğlence",
+    "large_image": "https://static-cdn.jtvnw.net/ttv-boxart/32399_IGDB-285x380.jpg",
+    "large_text": "Counter-Strike 2",
+    "small_image": "https://pngimg.com/d/twitch_PNG18.png",
+    "small_text": "Canlı Yayında (Twitch)",
+    "activity_type": 3
+  },
+  {
+    "applicationId": "1402418491272986635",
+    "name": "Minecraft",
+    "details": "Hayatta Kalma Dünyası (Hardcore)",
+    "state": "Gün 142 — Kale İnşaatı",
+    "large_image": "https://media.discordapp.net/attachments/1066763404550570085/1066763481264390164/minecraft.png",
+    "large_text": "Minecraft Java Edition",
+    "small_image": "https://cdn.iconscout.com/icon/free/png-256/free-minecraft-logo-icon-download-in-svg-png-gif-file-formats--social-media-pack-logos-icons-2650050.png",
+    "small_text": "Mojang Studios",
+    "activity_type": 0
+  },
+  {
+    "applicationId": "1402418696126992445",
+    "name": "League of Legends",
+    "details": "Sihirdar Vadisi — Dereceli (Tek/Çift)",
+    "state": "Yasuo (Mid) — 8/1/4 KDA",
+    "large_image": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg",
+    "large_text": "Yasuo — Günahkâr Kılıç",
+    "small_image": "https://img.icons8.com/color/512/league-of-legends.png",
+    "small_text": "Riot Games",
+    "activity_type": 0,
+    "party_current": 2,
+    "party_max": 5
+  },
+  {
+    "applicationId": "363445589247131668",
+    "name": "Roblox",
+    "details": "Deneyim: Blox Fruits",
+    "state": "Deniz 3 — Seviye 2550 (Maks)",
+    "large_image": "https://tr.rbxcdn.com/f9c8f2f2e5eb981ca3c4db28c460ee25/768/432/Image/Png",
+    "large_text": "Blox Fruits Deneyimi",
+    "small_image": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg",
+    "small_text": "Roblox Corporation",
+    "activity_type": 0
+  }
+]
