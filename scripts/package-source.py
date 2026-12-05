@@ -12,8 +12,7 @@ version = json.loads((root / "package.json").read_text(encoding="utf-8"))["versi
 destination = root / "releases" / f"DiscordAsistan-{version}-Source.zip"
 prefix = "discordasistan/"
 root_files = (
-    ".gitignore", "LICENSE", "README.md", "README.tr.md", "KULLANIM.md",
-    "GUNCELLEME.md", "INDIRME-KORUMASI.md", "LOCALIZATION.md",
+    ".gitignore", "LICENSE", "README.md", "README.tr.md",
     "THIRD-PARTY-NOTICES.md", "package.json", "package-lock.json",
     "tsconfig.json", "vite.config.ts", "index.html", "update-config.json",
     "Build-Windows.ps1", "Package-Windows.ps1", "Verify-Package.ps1",

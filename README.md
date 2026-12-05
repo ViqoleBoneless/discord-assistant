@@ -57,7 +57,7 @@ The Windows Release build uses a self-signed certificate. Windows may show an un
 
 Discord prohibits automating normal user accounts outside its OAuth2 and bot API. Use supported bot and webhook workflows and grant only the permissions they require. [Discord's policy on automated user accounts](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots).
 
-Archives are stored locally. The Gemini key stays in memory while the assistant is open. Gemini receives your conversation and, if you select a server, its name and ID. VirusTotal uses a key stored in your Windows profile and can receive the selected attachment if an existing report is unavailable. [Download Protection guide](INDIRME-KORUMASI.md).
+Archives are stored locally. The Gemini key stays in memory while the assistant is open. Gemini receives your conversation and, if you select a server, its name and ID. VirusTotal uses a key stored in your Windows profile and can receive the selected attachment if an existing report is unavailable.
 
 ## Build from source
 
@@ -80,7 +80,7 @@ npm run build
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 ```
 
-The interface lives in [`src/`](src), native commands in [`src-tauri/`](src-tauri), and automated tests in [`tests/`](tests). See the [Turkish user guide](KULLANIM.md), [localization guide](LOCALIZATION.md), and [update guide](GUNCELLEME.md) for more detail.
+The interface lives in [`src/`](src), native commands in [`src-tauri/`](src-tauri), and automated tests in [`tests/`](tests).
 
 ## Contribute
 

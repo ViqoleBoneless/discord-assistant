@@ -3,13 +3,15 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::OpenRead((Get-Item -LiteralPath $PackagePath).FullName)
 try {
-    $baseNames = @('manifest.json', 'DiscordAsistan.exe', 'KULLANIM.md')
+    $baseNames = @('manifest.json', 'DiscordAsistan.exe')
+    $legacyNames = $baseNames + 'KULLANIM.md'
     $licenseNames = @('THIRD-PARTY-NOTICES.md', 'public/licenses/lamejs-LICENSE.txt', 'public/licenses/lamejs-1.2.7.js')
     $extraLicenseNames = @('LICENSE', 'public/licenses/Inter-OFL.txt', 'public/licenses/LGPL-3.0.txt')
     $allowedNames = switch ($zip.Entries.Count) {
-        3 { $baseNames }
-        6 { $baseNames + $licenseNames }
-        9 { $baseNames + $licenseNames + $extraLicenseNames }
+        3 { $legacyNames }
+        6 { $legacyNames + $licenseNames }
+        8 { $baseNames + $licenseNames + $extraLicenseNames }
+        9 { $legacyNames + $licenseNames + $extraLicenseNames }
         default { throw 'Paket dosya sayısı beklenen kapsamda değil.' }
     }
     $names = @{}

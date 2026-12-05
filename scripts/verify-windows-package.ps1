@@ -14,14 +14,14 @@ try {
         $zip = [System.IO.Compression.ZipFile]::Open($copy, [System.IO.Compression.ZipArchiveMode]::Update)
         try {
             if ($case -eq 'changed-content') {
-                $entry = $zip.GetEntry('KULLANIM.md')
+                $entry = $zip.GetEntry('DiscordAsistan.exe')
                 $buffer = New-Object System.IO.MemoryStream
                 $stream = $entry.Open()
                 try { $stream.CopyTo($buffer) } finally { $stream.Dispose() }
                 $bytes = $buffer.ToArray(); $buffer.Dispose()
                 $bytes[0] = $bytes[0] -bxor 1
                 $entry.Delete()
-                $stream = $zip.CreateEntry('KULLANIM.md').Open()
+                $stream = $zip.CreateEntry('DiscordAsistan.exe').Open()
                 try { $stream.Write($bytes,0,$bytes.Length) } finally { $stream.Dispose() }
             } elseif ($case -eq 'duplicate-manifest') {
                 $entry = $zip.GetEntry('manifest.json')
@@ -32,7 +32,7 @@ try {
                 $writer = New-Object System.IO.StreamWriter($zip.CreateEntry('manifest.json').Open())
                 try { $writer.Write(($manifest | ConvertTo-Json -Depth 5)) } finally { $writer.Dispose() }
             } else {
-                $name = if ($case -eq 'duplicate-file') { 'KULLANIM.md' } else { '../fixture.txt' }
+                $name = if ($case -eq 'duplicate-file') { 'DiscordAsistan.exe' } else { '../fixture.txt' }
                 $writer = New-Object System.IO.StreamWriter($zip.CreateEntry($name).Open())
                 try { $writer.Write('fixture') } finally { $writer.Dispose() }
             }

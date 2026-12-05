@@ -35,7 +35,6 @@ $channel = if ($PublicRelease -or $SelfSignedRelease) { 'release' } else { 'deve
 $destination = Join-Path $OutputDirectory "DiscordAsistan-Windows-$channel.zip"
 $files = @(
     @{ name = 'DiscordAsistan.exe'; path = $executable.FullName },
-    @{ name = 'KULLANIM.md'; path = (Join-Path $PSScriptRoot 'KULLANIM.md') },
     @{ name = 'LICENSE'; path = (Join-Path $PSScriptRoot 'LICENSE') },
     @{ name = 'THIRD-PARTY-NOTICES.md'; path = (Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.md') },
     @{ name = 'public/licenses/Inter-OFL.txt'; path = (Join-Path $PSScriptRoot 'public/licenses/Inter-OFL.txt') },

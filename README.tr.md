@@ -57,7 +57,7 @@ GitHub’daki Windows derlemesi self-signed sertifikayla imzalanır. Windows bil
 
 Discord, normal kullanıcı hesaplarının OAuth2 ve bot API’si dışında otomasyonunu yasaklar. Desteklenen bot ve webhook akışlarını kullanırken yalnızca gereken izinleri ver. [Discord’un self-bot politikası](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots).
 
-Arşivler cihazda saklanır. Gemini anahtarı asistan açıkken bellekte tutulur. Gemini’ye konuşma geçmişi, bir sunucu seçtiysen de o sunucunun adı ve kimliği gönderilir. VirusTotal anahtarı Windows profilinde saklanır. Mevcut rapor bulunmazsa tarama için seçtiğin ek VirusTotal’e yüklenebilir. [İndirme Koruması kılavuzu](INDIRME-KORUMASI.md).
+Arşivler cihazda saklanır. Gemini anahtarı asistan açıkken bellekte tutulur. Gemini’ye konuşma geçmişi, bir sunucu seçtiysen de o sunucunun adı ve kimliği gönderilir. VirusTotal anahtarı Windows profilinde saklanır. Mevcut rapor bulunmazsa tarama için seçtiğin ek VirusTotal’e yüklenebilir.
 
 ## Kaynaktan derle
 
@@ -80,7 +80,7 @@ npm run build
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml
 ```
 
-Arayüz [`src/`](src), yerel komutlar [`src-tauri/`](src-tauri) ve otomatik testler [`tests/`](tests) dizininde. Ayrıntılar için [kullanım](KULLANIM.md), [çeviri](LOCALIZATION.md) ve [güncelleme](GUNCELLEME.md) kılavuzlarına bak.
+Arayüz [`src/`](src), yerel komutlar [`src-tauri/`](src-tauri) ve otomatik testler [`tests/`](tests) dizininde.
 
 ## Katkı
 
