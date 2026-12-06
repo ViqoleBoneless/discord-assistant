@@ -11,6 +11,16 @@ import {
   type EmojiPlan,
 } from "./emoji-transfer";
 import type { Operation } from "./OperationDialog";
+
+function canAdministerGuild(guild: Guild) {
+  return guild.owner === true ||
+    (typeof guild.permissions === "string" &&
+      /^\d+$/.test(guild.permissions) &&
+      (BigInt(guild.permissions) & 8n) !== 0n);
+}
+
+const targetPermissionError = "Hedef sunucuda yönetici yetkisi gerekli.";
+
 export function EmojiTransfer({
   client,
   actor,
@@ -41,6 +51,8 @@ export function EmojiTransfer({
       }
     }),
     [error, setError] = useState("");
+  const targets = guilds.filter((guild) => guild.id !== source && canAdministerGuild(guild));
+  const selectedTarget = targets.find((guild) => guild.id === target);
   function save(value: EmojiPlan) {
     localStorage.setItem(storageKey, JSON.stringify(value));
     setPlan(structuredClone(value));
@@ -58,16 +70,23 @@ export function EmojiTransfer({
     );
   }
   function review() {
+    setError("");
     try {
+      const allowedTarget = plan
+        ? targets.find((guild) => guild.id === plan.target)
+        : selectedTarget;
+      if (!allowedTarget) throw Error(targetPermissionError);
       const snapshot = plan
-        ? parseEmojiPlan(localStorage.getItem(storageKey))!
+        ? parseEmojiPlan(localStorage.getItem(storageKey))
         : makeEmojiPlan(
             actor,
             source,
-            target,
-            guilds.find((g) => g.id === target)?.name || target,
+            allowedTarget.id,
+            allowedTarget.name,
             items,
           );
+      if (!snapshot || snapshot.target !== allowedTarget.id)
+        throw Error("Emoji aktarım kaydı değişti; yeniden incele.");
       if (snapshot.actor !== actor || snapshot.source !== source)
         throw Error("Kayıtlı aktarımın kaynak hesabı/sunucusu farklı.");
       if (snapshot.pending)
@@ -92,6 +111,11 @@ export function EmojiTransfer({
             );
             if (current && JSON.stringify(current) !== JSON.stringify(snapshot))
               throw Error("Emoji aktarım kaydı değişti; yeniden incele.");
+            signal.throwIfAborted();
+            const currentGuilds = await client.guilds();
+            signal.throwIfAborted();
+            if (!currentGuilds.some((guild) => guild.id === snapshot.target && canAdministerGuild(guild)))
+              throw Error(targetPermissionError);
             const result = await transferEmojis(
               snapshot,
               actor,
@@ -126,23 +150,21 @@ export function EmojiTransfer({
           <label className="hookInput">
             Hedef sunucu
             <select
-              disabled={busy}
-              value={target}
+              disabled={busy || !targets.length}
+              value={selectedTarget?.id ?? ""}
               onChange={(e) => setTarget(e.target.value)}
             >
-              <option value="">Hedef seç</option>
-              {guilds
-                .filter((g) => g.id !== source)
-                .map((g) => (
-                  <option key={g.id} value={g.id}>
-                    <UserText>{g.name}</UserText>
-                  </option>
-                ))}
+              <option value="">{targets.length ? "Hedef seç" : "Yönettiğin başka sunucu yok."}</option>
+              {targets.map((g) => (
+                <option key={g.id} value={g.id}>
+                  <UserText>{g.name}</UserText>
+                </option>
+              ))}
             </select>
           </label>
           <button
             className="primary"
-            disabled={busy || !target || !items.length || items.length > (media ? 500 : 20)}
+            disabled={busy || !selectedTarget || !items.length || items.length > (media ? 500 : 20)}
             onClick={review}
           >
             Aktarımı incele · {items.length} emoji

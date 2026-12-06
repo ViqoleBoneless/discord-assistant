@@ -174,6 +174,16 @@
   display: grid;
   gap: 18px;
 }
+.emojiFileImport > .emojiTransfer + :is(.emojiFilePager, .emojiGrid) {
+  margin-top: 16px;
+}
+.emojiFileImport > .emojiFilePager {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.emojiTransfer > .hookInput + .primary {
+  margin-top: 8px;
+}
 .emojiGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
