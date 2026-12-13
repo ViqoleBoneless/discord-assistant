@@ -1,6 +1,14 @@
 // English interface copy. Keys retain the original Turkish text.
 window.siteEnglish = {
   "İndirme koruması": "Download Protection",
+  "Yayılan görselleri bul.": "Find matching images.",
+  "Örnek mesajın bağlantısını ekle. Anti Beast, seçtiğin saat aralığında hesabından DM’lere ve sunuculara gönderilen eşleşen görselleri bulur.": "Paste a sample message link. Anti Beast finds matching images your account sent in DMs and servers during the time range you choose.",
+  "Örnek mesaja göre saat aralığı önerir": "Suggests a time range based on the sample message",
+  "DM listesinde görünmeyen arkadaş konuşmalarını tarar": "Scans friend conversations missing from the DM list",
+  "Silmeyi onaylamadan önce eşleşmeleri gösterir": "Shows the matches before you confirm deletion",
+  "Anti Beast ekranını büyüt": "Enlarge the Anti Beast screen",
+  "Anti Beast ekranında örnek mesaj, saat aralığı ve görsel eşleşmeleri": "Anti Beast showing the sample message, time range, and image matches",
+  "Örnek bir mesajdan sunucu ve DM’lerdeki görsel eşleşmelerini bul ve seçtiklerini sil.": "Use a sample message to find matching images in servers and DMs, then delete your selection.",
   "Discord dosyalarını": "Review Discord files",
   "indirmeden incele.": "before downloading.",
   "Discord’daki dosya eklerini beklet. İstersen VirusTotal ile tara, sonucu incele ve dosyayı kaydedip kaydetmeyeceğine karar ver.": "Pause Discord attachment downloads. Scan with VirusTotal if you choose, review the result and decide whether to save the file.",
