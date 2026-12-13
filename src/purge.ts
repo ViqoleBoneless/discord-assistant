@@ -80,6 +80,7 @@ export async function purge(
   signal: AbortSignal,
   onProgress: (r: PurgeResult) => void,
   delayMs=0,
+  sameAttachments = (current: unknown, original: unknown) => JSON.stringify(current) === JSON.stringify(original),
 ): Promise<PurgeResult> {
   if(!Number.isInteger(delayMs)||delayMs<0||delayMs>60000)throw Error("Silme aralığı geçersiz.");
   const result: PurgeResult = {
@@ -110,7 +111,8 @@ export async function purge(
         current.content !== original.content ||
         current.pinned !== original.pinned ||
         current.edited_timestamp !== original.edited_timestamp ||
-        ["attachments", "embeds", "sticker_items", "components", "poll"].some(
+        !sameAttachments(current.attachments, original.attachments) ||
+        ["embeds", "sticker_items", "components", "poll"].some(
           (k) => JSON.stringify(current[k]) !== JSON.stringify(original[k]),
         )
       ) {
@@ -132,9 +134,9 @@ export async function purge(
   if (signal.aborted && result.remaining > 0) result.stopped = true;
   return { ...result };
 }
-export async function purgeMany(api:MessageReader & Pick<DiscordClient,"deleteMessage">,channels:string[],plan:Message[],signal:AbortSignal,onProgress:(r:PurgeResult)=>void,delayMs=1000):Promise<PurgeResult>{
+export async function purgeMany(api:MessageReader & Pick<DiscordClient,"deleteMessage">,channels:string[],plan:Message[],signal:AbortSignal,onProgress:(r:PurgeResult)=>void,delayMs=1000,sameAttachments?:Parameters<typeof purge>[6]):Promise<PurgeResult>{
  const allowed=new Set(channels);if(!allowed.size||allowed.size!==channels.length||plan.some(m=>typeof m.channel_id!=="string"||!allowed.has(m.channel_id))||new Set(plan.map(m=>m.id)).size!==plan.length)throw Error("Çoklu temizleme hedefleri eşleşmedi.");
  const total:PurgeResult={deleted:[],missing:[],changed:[],remaining:plan.length,error:"",stopped:false};
- for(const channel of channels){if(signal.aborted){total.stopped=true;break;}const part=plan.filter(m=>m.channel_id===channel);if(!part.length)continue;const before=structuredClone(total);const merge=(r:PurgeResult)=>({...r,deleted:[...before.deleted,...r.deleted],missing:[...before.missing,...r.missing],changed:[...before.changed,...r.changed],remaining:before.remaining-part.length+r.remaining});const result=await purge(api,channel,part,signal,r=>onProgress(merge(r)),delayMs);Object.assign(total,merge(result));if(result.error||result.stopped)break;}
+ for(const channel of channels){if(signal.aborted){total.stopped=true;break;}const part=plan.filter(m=>m.channel_id===channel);if(!part.length)continue;const before=structuredClone(total);const merge=(r:PurgeResult)=>({...r,deleted:[...before.deleted,...r.deleted],missing:[...before.missing,...r.missing],changed:[...before.changed,...r.changed],remaining:before.remaining-part.length+r.remaining});const result=await purge(api,channel,part,signal,r=>onProgress(merge(r)),delayMs,sameAttachments);Object.assign(total,merge(result));if(result.error||result.stopped)break;}
  return total;
 }

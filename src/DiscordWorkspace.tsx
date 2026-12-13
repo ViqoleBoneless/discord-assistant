@@ -2,6 +2,7 @@ import { UserText } from "./UserText";
 import { InlineChannelBackup } from "./InlineChannelBackup";
 import { useEffect, useRef, useState } from "react";
 import { MessageCleaner, type CleanJob } from "./MessageCleaner";
+import { AntiBeast } from "./IncidentCleanup";
 import {
   OperationDialog,
   type Operation,
@@ -538,6 +539,18 @@ export function DiscordWorkspace({
             />
           ) : accountView === "Embed çıkarıcı" ? (
             <EmbedExtractor client={client} busy={busy} onBusy={setBusy} />
+          ) : accountView === "Anti Beast" ? (
+            client.isBot || !user ? (
+              <div className="intro">
+                <h1>Anti Beast</h1>
+                <p>Anti Beast’i kullanmak için kullanıcı hesabını bağla.</p>
+              </div>
+            ) : (
+              <AntiBeast key={user.id} client={client} actor={user.id} busy={busy} onBusy={setBusy} onJob={onJob} onRemoved={ids => {
+                const removed = new Set(ids);
+                setMessages(previous => previous.filter(message => !removed.has(message.id)));
+              }} />
+            )
           ) : accountView === "Güvenlik" ? (
             <SecurityStudio
               client={client}

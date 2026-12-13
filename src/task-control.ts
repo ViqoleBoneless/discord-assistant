@@ -13,6 +13,7 @@ export type TaskRoute = {
   view?:
     | "Sunucular"
     | "Konuşmalar"
+    | "Anti Beast"
     | "Toplu işlemler"
     | "Arkadaşlar"
     | "Şablonlar"
@@ -99,6 +100,7 @@ export function validRoute(value: unknown): value is TaskRoute {
       [
         "Sunucular",
         "Konuşmalar",
+        "Anti Beast",
         "Toplu işlemler",
         "Arkadaşlar",
         "Şablonlar",

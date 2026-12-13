@@ -9,6 +9,7 @@ export const discordPages = [
   "Embed çıkarıcı",
   "Emojiler",
   "Güvenlik",
+  "Anti Beast",
   "Profil & ID",
   "Sunucu medyası",
 ] as const;

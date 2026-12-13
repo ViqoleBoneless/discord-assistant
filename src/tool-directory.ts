@@ -7,7 +7,7 @@ export function toolLabel(page: string): string {
 }
 export const toolGroups = [
   { title: "Kütüphane", pages: ["Kütüphane"] },
-  { title: "Topluluk", pages: ["Konuşmalar", "Sunucu Yönetimi", "Güvenlik", "İndirme koruması"] },
+  { title: "Topluluk", pages: ["Konuşmalar", "Sunucu Yönetimi", "Güvenlik", "İndirme koruması", "Anti Beast"] },
   { title: "Mesaj ve toplu işlemler", pages: ["Dm Temizleyici", "Toplu DM", "Webhook Studio", "Sunucu çıkıcı"] },
   { title: "İçerik ve aktarım", pages: ["Metin & Markdown Stüdyosu", "Emojiler", "Sunucu medyası", "Embed çıkarıcı", "Kopyalayıcı", "Profil & ID"] },
   { title: "Kişiselleştirme ve araçlar", pages: ["Rich Presence", "Vencord Studio", "AI Asistan"] },
@@ -23,6 +23,7 @@ export const toolDescriptions: Record<string, string> = {
   "Dm Temizleyici": "DM mesajlarını temizle; arkadaşlıkları, istekleri ve engellenenleri yönet",
   "Güvenlik": "Sunucu izinlerini ve riskli yapılandırmaları incele",
   "İndirme koruması": "Discord indirmelerini yakala, VirusTotal ile kontrol et ve kaydet",
+  "Anti Beast": "Örnek mesaj bağlantısıyla DM’lerde ve sunucularda eşleşen görselleri bul ve seçtiklerini sil",
   "Emojiler": "Emojileri keşfet, arşivle ve sunucular arasında aktar",
   "Sunucu medyası": "Çıkartmaları arşivle; soundboard seslerini dinle, kırp ve aktar",
   "Embed çıkarıcı": "Bir mesajdaki zengin içeriği görüntüle ve dışa aktar",

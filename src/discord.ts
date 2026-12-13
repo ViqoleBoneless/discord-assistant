@@ -53,6 +53,9 @@ export type Message = {
   author: User;
   [key: string]: unknown;
 };
+export type GuildImageSearchPage =
+  | { indexing: true; retryAfter: number }
+  | { indexing: false; messages: Message[]; historicalIndexing: boolean };
 export function id(value: string) {
   if (typeof value !== "string") throw Error("Geçersiz Discord kimliği.");
   if (!/^[1-9]\d{0,19}$/.test(value) || BigInt(value) > 18446744073709551615n)
@@ -455,12 +458,36 @@ export class DiscordClient {
     }
     throw Error("Sunucu listesi 10000 kayıt sınırını aştı.");
   }
-  async messages(channel: string, before = "") {
-    const rows = await this.get<Message[]>(
+  async searchGuildImages(guild: string, author: string, minId: string, maxId: string, signal: AbortSignal): Promise<GuildImageSearchPage> {
+    const path = `/guilds/${id(guild)}/messages/search?author_id=${id(author)}&min_id=${id(minId)}&max_id=${id(maxId)}&has=image&sort_by=timestamp&sort_order=desc&limit=25`;
+    const data = await this.request<{ code?: number; retry_after?: number; messages?: unknown; doing_deep_historical_index?: boolean }>(path, "GET", signal);
+    if (data?.code === 110000) {
+      const retry = data.retry_after;
+      return { indexing: true, retryAfter: typeof retry === "number" && Number.isFinite(retry) && retry > 0 ? retry : 0.5 };
+    }
+    if (!Array.isArray(data?.messages) || data.messages.length > 25) throw Error("Sunucu arama yanıtı doğrulanamadı.");
+    const messages: Message[] = data.messages.map(group => {
+      if (!Array.isArray(group) || group.length === 0) throw Error("Sunucu arama sonucu doğrulanamadı.");
+      const hits = group.length === 1 ? group : group.filter(message => message?.hit === true);
+      const message = hits[0];
+      if (hits.length !== 1 || !message?.author || typeof message.content !== "string" || typeof message.timestamp !== "string" ||
+          (message.guild_id !== undefined && message.guild_id !== guild)) throw Error("Sunucu arama sonucu doğrulanamadı.");
+      id(message.id);
+      id(message.channel_id);
+      id(message.author.id);
+      return message;
+    });
+    return { indexing: false, messages, historicalIndexing: data.doing_deep_historical_index === true };
+  }
+
+  async messages(channel: string, before = "", signal?: AbortSignal) {
+    const rows = await this.request<Message[]>(
       "/channels/" +
         id(channel) +
         "/messages?limit=100" +
         (before ? "&before=" + id(before) : ""),
+      "GET",
+      signal,
     );
     if (
       !Array.isArray(rows) ||

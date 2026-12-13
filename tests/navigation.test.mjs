@@ -7,7 +7,7 @@ import {
   isDiscordPage,
 } from "../src/navigation.ts";
 import { validRoute, historyRoute } from "../src/task-control.ts";
-import { toolLabel } from "../src/tool-directory.ts";
+import { toolGroups, toolLabel } from "../src/tool-directory.ts";
 
 test("Clear tool labels preserve stored routes and task navigation", () => {
   assert.equal(toolLabel("Sunucu çıkıcı"), "Toplu Sunucu İşlemleri");
@@ -47,6 +47,16 @@ test("Old server routes resolve to conversations without exposing a duplicate me
   assert.ok(validRoute({page:"Discord",view:"Sunucular"}));
   assert.ok(validRoute({page:"Discord",view:"Konuşmalar",conversation:"dm"}));
   assert.equal(validRoute({page:"Discord",view:"Konuşmalar",conversation:"wrong"}), false);
+});
+
+test("Anti Beast is an account tool directly after Download Guard and restores its task route", () => {
+  const group = toolGroups.find(({ pages }) => pages.includes("İndirme koruması"));
+  assert.equal(group.pages[group.pages.indexOf("İndirme koruması") + 1], "Anti Beast");
+  assert.ok(isDiscordPage("Anti Beast"));
+  const route = { page: "Discord", view: discordView("Anti Beast") };
+  assert.ok(validRoute(route));
+  assert.equal(routePage(route.page, route.view), "Anti Beast");
+  assert.deepEqual(historyRoute({ title: "Anti Beast", key: "fixture", route }), route);
 });
 
 test("Removed template page opens the archive library and validated template IDs reach the cloner",()=>{

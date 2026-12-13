@@ -76,6 +76,7 @@ import {
   Copy,
   Users,
   Shield,
+  ShieldAlert,
   Smile,
   Images,
   X,
@@ -106,6 +107,7 @@ const pages = [
   "Sunucu medyası",
   "Güvenlik",
   "İndirme koruması",
+  "Anti Beast",
   "Webhook Studio",
   "AI Asistan",
   "Rich Presence",
@@ -130,6 +132,7 @@ const icons = [
   Images,
   Shield,
   Shield,
+  ShieldAlert,
   Webhook,
   Sparkles,
   Radio,
@@ -729,7 +732,7 @@ function App() {
                 const job: OperationJob = {
                   key: "clean:" + j.key,
                   at: j.at,
-                  title: "Mesaj temizleyici",
+                  title: j.route?.view === "Anti Beast" ? "Anti Beast" : "Mesaj temizleyici",
                   detail: j.channel + " / " + j.total + " mesaj",
                   outcome: j.running
                     ? "running"

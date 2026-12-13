@@ -81,6 +81,7 @@ static SOUND: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/api/v10/guilds/[
 static JOINED_THREADS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/api/v10/channels/[1-9][0-9]{0,19}/users/@me/threads/archived/private\?limit=100(&before=[1-9][0-9]{0,19})?$").unwrap());
 static GUILD_RESOURCES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/api/v10/guilds/[1-9][0-9]{0,19}/(webhooks|invites|auto-moderation/rules)$").unwrap());
 static AROUND_MESSAGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/api/v10/channels/[1-9][0-9]{0,19}/messages\?around=[1-9][0-9]{0,19}&limit=1$").unwrap());
+static GUILD_IMAGE_SEARCH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/api/v10/guilds/[1-9][0-9]{0,19}/messages/search\?author_id=[1-9][0-9]{0,19}&min_id=[1-9][0-9]{0,19}&max_id=[1-9][0-9]{0,19}&has=image&sort_by=timestamp&sort_order=desc&limit=25$").unwrap());
 static STICKER_GIF: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/stickers/[1-9][0-9]{0,19}\.gif$").unwrap());
 static GEMINI_MODELS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/v1beta/models\?pageSize=1000(&pageToken=[A-Za-z0-9_.~%+-]{1,3000})?$").unwrap());
 
@@ -107,7 +108,7 @@ pub(crate) fn validate(request: &NativeRequest) -> Result<(Url, Method, HeaderMa
     let mut required = "authorization";
     let allowed = if host == "discord.com" {
         match request.method.as_str() {
-            "GET" => HISTORY.is_match(path) || UTILITY.is_match(path) || READ.is_match(path) || INSPECT.is_match(path) || PEOPLE.is_match(path) || JOINED_THREADS.is_match(path) || GUILD_RESOURCES.is_match(path) || AROUND_MESSAGE.is_match(path),
+            "GET" => HISTORY.is_match(path) || UTILITY.is_match(path) || READ.is_match(path) || INSPECT.is_match(path) || PEOPLE.is_match(path) || JOINED_THREADS.is_match(path) || GUILD_RESOURCES.is_match(path) || AROUND_MESSAGE.is_match(path) || GUILD_IMAGE_SEARCH.is_match(path),
             "DELETE" => REMOVE.is_match(path) || MANAGEMENT.is_match(path) && !path.ends_with("/settings") && !path.ends_with("/channels"),
             "PATCH" => MANAGEMENT.is_match(path) || path == "/api/v10/users/@me/settings" && valid_custom_status(request.body.as_deref()),
             "PUT" => BAN.is_match(path) || ROLE.is_match(path) || RELATIONSHIP.is_match(path),
@@ -320,6 +321,18 @@ mod tests {
             assert!(validate(&request(url, "GET")).is_err());
         }
         assert!(validate(&request("https://discord.com/api/v10/users/@me", "DELETE")).is_err());
+    }
+
+    #[test]
+    fn guild_image_search_is_a_bounded_authenticated_read() {
+        let url = "https://discord.com/api/v10/guilds/5/messages/search?author_id=123&min_id=10&max_id=1000&has=image&sort_by=timestamp&sort_order=desc&limit=25";
+        assert!(validate(&request(url, "GET")).is_ok());
+        assert!(validate(&request(url, "POST")).is_err());
+        assert!(validate(&request(&url.replace("&min_id=10", ""), "GET")).is_err());
+        assert!(validate(&request(&format!("{url}&content=anything"), "GET")).is_err());
+        let mut unauthenticated = request(url, "GET");
+        unauthenticated.headers.clear();
+        assert!(validate(&unauthenticated).is_err());
     }
     #[test]
     fn people_routes_require_credentials_and_keep_role_writes_bodyless() {
