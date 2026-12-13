@@ -27,6 +27,11 @@ Bir konuşmayı yedekleyip daha sonra çevrimdışı oku. Sunucunda değişiklik
 | **Webhook Studio** | Klasik embed ve Discord Components V2 mesajları hazırla, açık veya koyu temada önizle ve JSON olarak içe ya da dışa aktar. Windows’ta klasik webhook duyurularını zamanlayabilirsin. |
 | **Medya ve metin** | Emoji ve çıkartma arşivlerini düzenle, soundboard klipleri hazırla, embedleri çıkar, Discord zaman damgaları ve renkli ANSI metinleri oluştur. |
 | **Masaüstü araçları** | Rich Presence’ı düzenle, izin denetimi yap veya Gemini ile bir işlem taslağı hazırlayıp uygulamadan önce incele. İndirme Koruması, isteğe bağlı istemci entegrasyonuyla Discord eklerini VirusTotal üzerinden kontrol edebilir. |
+| **Anti Beast** | Örnek bir mesaj bağlantısıyla hesabından DM’lere ve sunuculara gönderilen eşleşen görselleri bul. Silmeyi onaylamadan önce eşleşmeleri incele. |
+
+### Anti Beast
+
+![Örnek mesaj bağlantısı, saat aralığı ve görsel eşleşmelerinin gösterildiği Anti Beast ekranı](docs/screenshots/tr/anti-beast.png)
 
 <details>
 <summary>Arşiv kütüphanesini, sunucu şablonlarını ve Webhook Studio’yu gör</summary>

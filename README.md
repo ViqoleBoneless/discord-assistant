@@ -27,6 +27,11 @@ Save a conversation and read it offline. Compare two snapshots of your server be
 | **Webhook Studio** | Build classic embeds and Discord Components V2 messages, preview layouts in light or dark mode, and import or export JSON. On Windows you can schedule classic webhook announcements. |
 | **Media and text** | Organize emoji and sticker archives, prepare soundboard clips, extract embeds, and create Discord timestamps or colored ANSI text. |
 | **Desktop tools** | Customize Rich Presence, audit server permissions, or draft an action plan with Gemini and review it before execution. Download Protection can check Discord attachments through VirusTotal with the optional client integration. |
+| **Anti Beast** | Start with a sample message link, then find matching images sent from your account in DMs and servers. Review the matches before confirming deletion. |
+
+### Anti Beast
+
+![Anti Beast showing the sample message link, time range, and image matches](docs/screenshots/en/anti-beast.png)
 
 <details>
 <summary>See the archive library, server templates, and Webhook Studio</summary>
