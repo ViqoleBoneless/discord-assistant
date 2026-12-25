@@ -10,15 +10,924 @@
 <meta property="og:title" content="DiscordAsistan — Discord için masaüstü araçları">
 <meta property="og:description" content="Sunucu yönetimi, özel emojiler ve embed araçları bir arada.">
 <link rel="icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="style.css">
-<script src="i18n-messages.js"></script>
-<script src="i18n.js"></script>
-<script defer src="assets/gsap.min.js">
+<style>
+@font-face {
+  font-family: Inter;
+  src: url(assets/Inter-Regular.ttf);
+}
+html[data-language-loading] body { visibility: hidden; }
+.language-switch { display: inline-flex; align-items: center; flex: none; gap: 2px; color: #bfc0c1; font-size: 12px; }
+.language-switch button { border: 0; border-radius: 5px; background: transparent; color: inherit; min-width: 32px; min-height: 36px; padding: 5px; font-size: 12px; font-weight: 600; }
+.language-switch button[aria-pressed="true"] { color: #f8f6f2; background: #ffffff16; }
+.language-switch button:hover { color: var(--accent); }
+.language-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@font-face {
+  font-family: Inter;
+  src: url(assets/Inter-SemiBold.ttf);
+  font-weight: 600 900;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 28px;
+}
+body {
+  margin: 0;
+  background: #17191c;
+  color: #f8f6f2;
+  font: 16px/1.55 Inter,"Segoe UI",sans-serif;
+  --accent: #ffa278;
+  --line: #ffffff21;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button,a {
+  touch-action: manipulation;
+}
+i svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+i {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+h1,h2,h3,p {
+  margin: 0;
+}
+h1,h2,h3 {
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(56px,5.8vw,90px);
+}
+h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+h2 {
+  font-size: clamp(37px,4.3vw,66px);
+}
+h3 {
+  font-size: clamp(34px,3.35vw,52px);
+}
+p {
+  color: #bfc0c1;
+}
+.wrap {
+  width: min(1280px,89%);
+  margin-inline: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #191b1d;
+}
+.nav,.actions,.button,.header-action,nav,.version,.shortcuts a,.project,footer .wrap {
+  display: flex;
+  align-items: center;
+}
+.nav {
+  height: 80px;
+  gap: 35px;
+}
+.brand img,.footer-brand {
+  width: 185px;
+  display: block;
+}
+.brand {
+  margin-right: auto;
+}
+nav {
+  gap: 31px;
+}
+nav a,footer a,.header-action {
+  font-size: 14px;
+  font-weight: 600;
+}
+nav a:hover,footer a:hover {
+  color: var(--accent);
+}
+.header-action,.button {
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  transition: background .2s,transform .2s;
+}
+.header-action {
+  border: 1px solid #515154;
+  padding: 9px 15px;
+  min-height: 44px;
+}
+.header-action i:last-child,.button i:last-child {
+  width: 16px;
+}
+.hero {
+  background: radial-gradient(ellipse at 74% 47%,#2e2925 0%,#1e1e20 36%,#191b1d 70%);
+  overflow: hidden;
+}
+.hero-main {
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  align-items: center;
+  min-height: clamp(540px,calc(100svh - 178px),850px);
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 45px 0;
+}
+.version {
+  gap: 10px;
+  color: #d2ceca;
+  font: 12px/1.4 Consolas,monospace;
+  letter-spacing: .05em;
+  margin-bottom: 25px;
+}
+.light {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.v-sep {
+  color: #777;
+}
+.hero-copy p {
+  font-size: clamp(16px,1.45vw,21px);
+  max-width: 490px;
+  margin: 25px 0 31px;
+  line-height: 1.6;
+}
+.actions {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.button {
+  padding: 14px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 48px;
+}
+.primary {
+  background: var(--accent);
+  color: #211b18;
+}
+.secondary {
+  border: 1px solid #555454;
+}
+.button:hover,.header-action:hover {
+  transform: translateY(-2px);
+  background: #343435;
+}
+.primary:hover {
+  background: #ffb793;
+}
+.hero-art {
+  position: relative;
+  isolation: isolate;
+}
+.hero-art img {
+  position: relative;
+  width: 110%;
+  height: auto;
+  display: block;
+  margin-left: -4%;
+}
+.art-grid {
+  position: absolute;
+  inset: -5% -9%;
+  background-image: radial-gradient(#bab1a95c .8px,transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse,#000 10%,transparent 68%);
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid var(--line);
+}
+.shortcuts a {
+  gap: 14px;
+  padding: 26px 20px;
+  min-height: 96px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.shortcuts a:first-child {
+  padding-left: 0;
+}
+.shortcuts a:not(:first-child) {
+  border-left: 1px solid var(--line);
+}
+.shortcuts i:first-child {
+  color: var(--accent);
+  width: 24px;
+  height: 24px;
+}
+.shortcuts i:last-child {
+  width: 16px;
+  color: #a5a3a0;
+  margin-left: auto;
+}
+.shortcuts a:hover {
+  color: var(--accent);
+  background: #ffffff05;
+}
+.features,#araclar,#proje {
+  padding: clamp(70px,8vw,125px) 0;
+}
+.features {
+  background: #f6f5f1;
+  color: #20242c;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 30px 0 40px;
+  border-bottom: 1px solid #c9c6c1;
+}
+.tabs button {
+  background: none;
+  color: #575957;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 12px 17px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tabs button[aria-selected=true] {
+  color: #a93e20;
+  border-bottom-color: #c9522d;
+}
+.feature,.directory {
+  display: grid;
+  grid-template-columns: .8fr 1.35fr;
+  gap: 6%;
+  align-items: center;
+}
+.feature p,.directory p {
+  margin: 20px 0;
+  font-size: 17px;
+}
+.feature p,.sample p {
+  color: #555957;
+}
+.feature ul {
+  list-style: none;
+  padding: 0;
+  line-height: 1.8;
+  font-size: 15px;
+}
+.feature li {
+  padding: 7px 0;
+  border-bottom: 1px solid #d7d4ce;
+}
+.feature li:before {
+  content: '✓';
+  color: #a93e20;
+  margin-right: 10px;
+}
+.shot {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #25282d;
+  display: block;
+  width: 100%;
+  line-height: 0;
+  box-shadow: 0 15px 38px #191b1d1b;
+}
+.shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform .35s;
+}
+.shot:hover img {
+  transform: scale(1.02);
+}
+.shot i {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: #25282d;
+  color: white;
+  border: 1px solid #8e9196;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+.demo {
+  background: #24272c;
+  color: #f6f5f1;
+  border-radius: 12px;
+  padding: clamp(20px,3vw,40px);
+}
+.demo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+.demo-head span {
+  margin-left: auto;
+  font: 13px monospace;
+}
+.sample {
+  margin: 24px 0;
+  padding: 20px;
+  background: #36393e;
+  border-left: 3px solid var(--accent);
+}
+.sample p {
+  color: #d1d0cf;
+  margin: 6px 0 0;
+}
+.demo pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #e8dfcc;
+  font-size: 14px;
+}
+.demo b {
+  color: var(--accent);
+}
+#araclar {
+  background: #212427;
+}
+.directory {
+  margin-top: 48px;
+}
+.tool-list details {
+  border-top: 1px solid #ffffff32;
+}
+.tool-list details:last-child {
+  border-bottom: 1px solid #ffffff32;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 20px;
+  font-weight: 600;
+  padding: 21px 32px 21px 0;
+  position: relative;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: '+';
+  position: absolute;
+  right: 2px;
+  color: var(--accent);
+}
+details[open] summary:after {
+  content: '−';
+}
+.directory p {
+  margin: 0 0 25px;
+}
+#proje {
+  background: #f1e6dc;
+  color: #252321;
+}
+.project {
+  align-items: flex-start;
+  gap: 30px;
+}
+.project>i {
+  width: 52px;
+  height: 52px;
+}
+.project p {
+  color: #59514b;
+  max-width: 63ch;
+  margin-top: 18px;
+}
+.project .button {
+  width: fit-content;
+  margin-top: 20px;
+}
+footer .wrap {
+  justify-content: space-between;
+  padding-block: 26px;
+}
+.skip {
+  position: fixed;
+  left: 10px;
+  top: -100px;
+  z-index: 8;
+  background: white;
+  color: #17191c;
+  padding: 12px;
+}
+.skip:focus {
+  top: 8px;
+}
+:focus-visible {
+  outline: 3px solid #e37643;
+  outline-offset: 4px;
+}
+::selection {
+  background: #ffa278;
+  color: #18191a;
+}
+dialog {
+  position: fixed;
+  max-width: 96vw;
+  max-height: 95vh;
+  padding: 46px 8px 8px;
+  border: 1px solid #666;
+  background: #212427;
+  border-radius: 10px;
+}
+dialog img {
+  display: block;
+  max-width: 90vw;
+  max-height: 81vh;
+  object-fit: contain;
+}
+.close {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  background: none;
+  color: white;
+  border: 0;
+  padding: 8px 14px;
+}
+dialog::backdrop {
+  background: #090a0de8;
+}
+[hidden] {
+  display: none!important;
+}
+@media(max-width:900px) {
+  .wrap {
+    width: 91%;
+  }
+  .nav {
+    position: relative;
+    gap: 20px;
+  }
+  nav {
+    gap: 18px;
+  }
+  .hero-main {
+    grid-template-columns: 1.05fr .95fr;
+  }
+  h1 {
+    font-size: clamp(50px,6.3vw,62px);
+  }
+  .hero-copy p {
+    font-size: 17px;
+  }
+  .shortcuts a {
+    font-size: 15px;
+  }
+  .feature,.directory {
+    grid-template-columns: 1fr 1.18fr;
+    gap: 4%;
+  }
+}
+@media(max-width:700px) {
+  .wrap {
+    width: 89%;
+  }
+  .nav {
+    height: auto;
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 10px;
+  }
+  .brand img {
+    width: 154px;
+  }
+  .header-action {
+    margin-left: auto;
+  }
+  nav {
+    order: 2;
+    flex-basis: calc(100% - 82px);
+    margin-right: 82px;
+    justify-content: space-between;
+  }
+  .language-switch { position: absolute; right: 0; bottom: 4px; }
+  nav a {
+    padding: 10px 2px;
+    min-height: 44px;
+  }
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .hero-copy {
+    padding: 50px 0 0;
+  }
+  .hero-copy p {
+    margin: 20px 0 22px;
+  }
+  h1 {
+    font-size: clamp(43px,10.7vw,68px);
+  }
+  .button {
+    padding: 12px 15px;
+  }
+  .hero-art {
+    width: min(95%,420px);
+    margin: 0 auto;
+  }
+  .hero-art img {
+    width: 100%;
+    margin: 0;
+  }
+  .shortcuts {
+    grid-template-columns: 1fr;
+  }
+  .shortcuts a,.shortcuts a:first-child {
+    min-height: 54px;
+    padding: 12px 0;
+  }
+  .shortcuts a:not(:first-child) {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .feature,.directory {
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+  .tabs {
+    gap: 0;
+    margin: 22px 0 30px;
+  }
+  .tabs button {
+    font-size: 13px;
+    padding: 12px 7px;
+  }
+  .directory {
+    margin-top: 28px;
+  }
+  .project {
+    display: block;
+  }
+  .project>i {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 15px;
+  }
+  .footer-brand {
+    width: 145px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,*::before,*::after {
+    transition: none!important;
+    animation: none!important;
+  }
+}
+.catalog {
+  border-top: 1px solid var(--line);
+  margin-top: 42px;
+}
+.catalog summary {
+  width: fit-content;
+  min-width: 215px;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr));
+  gap: 32px;
+  padding-block: 20px;
+}
+.catalog h3 {
+  font-size: 21px;
+  color: var(--accent);
+}
+.catalog dt {
+  font-weight: 600;
+  margin-top: 14px;
+}
+.catalog dd {
+  margin: 2px 0;
+  color: #bfc0c1;
+  font-size: 15px;
+}
+</style>
+<script>
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const url = new URL(image.src);
+  if (url.origin !== location.origin || !url.pathname.includes('/assets/') || url.searchParams.has('retry')) return;
+  url.searchParams.set('retry', '1');
+  image.src = url.href;
+}, true);
 </script>
-<script defer src="config.js">
+<script>
+// English interface copy. Keys retain the original Turkish text.
+window.siteEnglish = {
+  "İndirme koruması": "Download Protection",
+  "Yayılan görselleri bul.": "Find matching images.",
+  "Örnek mesajın bağlantısını ekle. Anti Beast, seçtiğin saat aralığında hesabından DM’lere ve sunuculara gönderilen eşleşen görselleri bulur.": "Paste a sample message link. Anti Beast finds matching images your account sent in DMs and servers during the time range you choose.",
+  "Örnek mesaja göre saat aralığı önerir": "Suggests a time range based on the sample message",
+  "DM listesinde görünmeyen arkadaş konuşmalarını tarar": "Scans friend conversations missing from the DM list",
+  "Silmeyi onaylamadan önce eşleşmeleri gösterir": "Shows the matches before you confirm deletion",
+  "Anti Beast ekranını büyüt": "Enlarge the Anti Beast screen",
+  "Anti Beast ekranında örnek mesaj, saat aralığı ve görsel eşleşmeleri": "Anti Beast showing the sample message, time range, and image matches",
+  "Örnek bir mesajdan sunucu ve DM’lerdeki görsel eşleşmelerini bul ve seçtiklerini sil.": "Use a sample message to find matching images in servers and DMs, then delete your selection.",
+  "Discord dosyalarını": "Review Discord files",
+  "indirmeden incele.": "before downloading.",
+  "Discord’daki dosya eklerini beklet. İstersen VirusTotal ile tara, sonucu incele ve dosyayı kaydedip kaydetmeyeceğine karar ver.": "Pause Discord attachment downloads. Scan with VirusTotal if you choose, review the result and decide whether to save the file.",
+  "Vencord veya Equicord eklentisiyle çalışır": "Works with the Vencord or Equicord plugin",
+  "VirusTotal taraması için kendi API anahtarını kullan": "Use your own API key to scan with VirusTotal",
+  "Risk uyarısını gör ve istersen indirmeyi iptal et": "Review risk warnings and cancel the download if you choose",
+  "İndirme koruması uyarısını büyüt": "Enlarge the Download Protection warning",
+  "VirusTotal risk sonucu ve indirme seçenekleri": "VirusTotal risk result and download options",
+  "Sunucu Yönetimi ekranı": "Server Management screen",
+  "Emoji arşivi ekranını büyüt": "Enlarge the Emoji Archive screen",
+  "Özel emojilerin seçildiği arşiv ekranı": "Archive screen with selected custom emojis",
+  "Embed Çıkarıcı ekranını büyüt": "Enlarge the Embed Extractor screen",
+  "Embed Çıkarıcı ekranında kart önizlemesi ve JSON çıktısı": "Embed Extractor showing the card preview and JSON output",
+  "Konuşmalar ve kanal yedekleme ekranı": "Conversations and channel backup screen",
+  "Webhook Studio ekranı": "Webhook Studio screen",
+  "Sohbet yedeklerini ve eski JSON arşivlerini aç, kayıtlı sunucu şablonlarını karşılaştır.": "Open chat backups and legacy JSON archives, and compare saved server templates.",
+  "Yerel yedekleri düzenle, arşiv bütünlüğünü kontrol et ve şifreli aktarımlar hazırla.": "Organize local backups, verify archive integrity and prepare encrypted exports.",
+  "Kanalları, rolleri, izinleri ve otomasyonları yönet. Denetim kayıtlarını ve yasaklılar listesini incele.": "Manage channels, roles, permissions and automations. Review audit logs and bans.",
+  "Discord dosya eklerini beklet, VirusTotal ile tara ve kaydedip kaydetmeyeceğine karar ver.": "Pause Discord attachment downloads, scan them with VirusTotal and decide whether to save them.",
+  "Metin & Markdown Stüdyosu": "Text & Markdown Studio",
+  "Discord zaman damgaları ve renkli ANSI mesajları hazırla.": "Create Discord timestamps and colorful ANSI messages.",
+  "Sunucu görsellerini ve çıkartmalarını indir. Soundboard seslerini dinle, kırp ve aktar.": "Download server images and stickers. Preview, trim and transfer soundboard sounds.",
+  "Kullanıcı ve sunucu ID’lerini ya da davet bağlantılarını sorgula. Profil fotoğraflarını ve banner’ları kaydet.": "Look up user IDs, server IDs and invite links. Save profile pictures and banners.",
+  "DM ve Arkadaşlar": "DMs and Friends",
+  "Kendi DM mesajlarını filtreleyip temizle. Arkadaşlıkları, istekleri ve engellenenleri yönet.": "Filter and delete your own DMs. Manage friends, requests and blocked users.",
+  "Dosyalı mesajlar ve Components V2 kartları tasarla. Klasik webhook duyurularını zamanla.": "Design messages with attachments and Components V2 cards. Schedule classic webhook announcements.",
+  "Toplu Sunucu İşlemleri": "Bulk Server Actions",
+  "Seçtiğin sunuculardan toplu ayrıl ya da bildirimlerini sessize al veya yeniden aç.": "Leave selected servers in bulk or mute and unmute their notifications.",
+  "Genel bakış": "Overview",
+  "Araçlara hızlı eriş ve son arşivlerini görüntüle.": "Jump to your tools and view recent archives.",
+  "İşlem merkezi": "Task center",
+  "Devam eden işleri ve sonuçlarını takip et.": "Track ongoing tasks and their results.",
+  "Ayarlar": "Settings",
+  "Uygulamanın görünümünü, yedek deposunu ve çalışma tercihlerini düzenle.": "Adjust the app appearance, backup storage and workspace preferences.",
+  "arşiv": "archives",
+  "kayıt": "records",
+  "kişi": "people",
+  "seç": "select",
+  "AI Asistan": "AI Assistant",
+  "Alıcılarını seç, mesajını hazırla ve gönderimi incele": "Select recipients, prepare your message and review delivery",
+  "Araçlar": "Tools",
+  "Arşivler": "Archives",
+  "Ayrılmak istediğin sunucuları seç ve gözden geçir": "Select the servers you want to leave and review them",
+  "Aç": "Open",
+  "Başlık": "Title",
+  "Bilgisayarında kayıtlı yedekleri bul ve düzenle": "Find and organize backups saved on your computer",
+  "Bir mesajdaki zengin içeriği görüntüle ve dışa aktar": "View and export rich content from a message",
+  "Mesaj ve toplu işlemler": "Messages and bulk operations",
+  "Profil & ID": "Profile & ID",
+  "Rol": "Role",
+  "Seç": "Select",
+  "Seçtiğin kişilerin DM konuşmalarındaki mesajlarını toplu temizle": "Clean messages in selected people's DM conversations in bulk",
+  "Sohbet analizi": "Chat analysis",
+  "Sohbet arşivleri": "Chat archives",
+  "Sohbet arşivlerini ve kayıtlı sunucu şablonlarını yönet": "Manage chat archives and saved server templates",
+  "Sunucu": "Server",
+  "Sunucu Yönetimi": "Server Management",
+  "Sunucu görsellerini ve çıkartmalarını indir": "Download server images and stickers",
+  "Sunucu izinlerini ve riskli yapılandırmaları incele": "Review server permissions and risky configurations",
+  "Sunucu medyası": "Server media",
+  "Sunucu yapısını seçtiğin hedefe aktar": "Transfer a server structure to your selected target",
+  "Sunucu çıkıcı": "Server leaver",
+  "Sunucu, kanal ve DM konuşmalarını incele, yedekle": "Review and back up server, channel and DM conversations",
+  "Toplu DM": "Bulk DM",
+  "Topluluk buluşması": "Community meetup",
+  "Uygulama": "Application",
+  "Webhook mesajlarını tasarla ve önizle": "Design and preview webhook messages",
+  "Yapay zekâ yardımıyla işlemlerini planla": "Plan operations with AI assistance",
+  "Yedek kasası": "Backup vault",
+  "arşivler": "archives",
+  "bağlantı": "connection",
+  "dosya": "files",
+  "ek": "attachments",
+  "emoji": "emojis",
+  "erişim": "access",
+  "kanal": "channels",
+  "kanalın": "channel's",
+  "kanalında": "in channel",
+  "mesaj": "messages",
+  "rol": "roles",
+  "sayfa": "pages",
+  "sunucu": "servers",
+  "yardım": "help",
+  "Çoklu kanal oluştur": "Create multiple channels",
+  "üye": "members",
+  "İstemci, tema ve eklenti araçlarını keşfet": "Explore client, theme and plugin tools",
+  "İçerik ve aktarım": "Content and transfer",
+  "ı": "i",
+  "şablon": "templates",
+  "Discord etkinliğini ve özel durumunu düzenle": "Edit your Discord activity and custom status",
+  "Discord sürümü": "Discord version",
+  "Dm Temizleyici": "DM Cleaner",
+  "Embed çıkarıcı": "Embed extractor",
+  "Emojileri keşfet, arşivle ve sunucular arasında aktar": "Discover, archive and transfer emojis between servers",
+  "GitHub deposu": "GitHub repository",
+  "Güvenlik": "Security",
+  "Kanal": "Channel",
+  "Kanallar": "Channels",
+  "Kanalları, rolleri, izinleri ve otomasyonları yönet": "Manage channels, roles, permissions and automations",
+  "Kapat": "Close",
+  "Kişiselleştirme": "Personalization",
+  "Kişiselleştirme ve araçlar": "Personalization and tools",
+  "Konuşma": "Conversation",
+  "Konuşmalar": "Conversations",
+  "Kopyalayıcı": "Server cloner",
+  "Kullanıcı": "User",
+  "Kullanıcı kimliğiyle profil bilgilerini görüntüle": "View profile information by user ID",
+  "Kütüphane": "Library",
+  "Mesaj": "Message",
+  "Mesaj bağlantısı": "Message link",
+  "Alıcılarını seç, mesajını hazırla ve gönderimi incele.": "Select recipients, prepare your message and review delivery.",
+  "Ana menü": "Main menu",
+  "Ayrılmak istediğin sunucuları seç ve gözden geçir.": "Select and review the servers you want to leave.",
+  "Açık kaynaklı bir proje.": "An open source project.",
+  "Başa dön ↑": "Back to top ↑",
+  "Başlık, açıklama ve alanları koru": "Keep titles, descriptions and fields",
+  "Bilgisayarında kayıtlı yedekleri bul ve düzenle.": "Find and organize backups saved on your computer.",
+  "Bir mesaj bağlantısından klasik embedleri ve Components V2 bileşenlerini çıkar. Kartı, bileşenleri veya orijinal mesaj verisini ayrı ayrı incele.": "Extract classic embeds and Components V2 from a message link. Inspect the card, components or original message data separately.",
+  "Bir mesajdaki": "Extract emojis",
+  "Bir mesajdaki zengin içeriği görüntüle ve dışa aktar.": "View and export rich content from a message.",
+  "Birden çok kanalı birlikte oluştur, rollerin erişimini düzenle. Değişiklikleri uygulamadan önce hangi hedeflerin etkileneceğini incele.": "Create multiple channels and adjust role access. Review the affected targets before applying changes.",
+  "Cuma akşamı ses kanalında buluşuyoruz.": "Join us in voice chat on Friday evening.",
+  "Discord etkinliğini ve özel durumunu düzenle.": "Edit your Discord activity and custom status.",
+  "Discord için": "Your Discord",
+  "Discord sunucunu yönet, mesajlardan özel emoji ve embed çıkar. DiscordAsistan, Windows için açık kaynaklı bir masaüstü uygulaması.": "Manage your Discord server and extract custom emojis and embeds. DiscordAsistan is an open source desktop app for Windows.",
+  "DiscordAsistan ana sayfa": "DiscordAsistan home",
+  "DiscordAsistan — Discord için masaüstü araçları": "DiscordAsistan — Desktop tools for Discord",
+  "DiscordAsistan, Windows üzerinde Rust ve Tauri ile çalışır.": "DiscordAsistan runs on Windows with Rust and Tauri.",
+  "GitHub deposuna buradan ulaşabilirsiniz.": "Find the GitHub repository here.",
+  "Diğer masaüstü araçları.": "More desktop tools.",
+  "Dosya olarak dışa aktar": "Export as a file",
+  "Dosyalı mesajlar ve Components V2 kartları hazırla. Taslağını önizle, hedefi onayla ve kendi webhook mesajlarını düzenle.": "Prepare messages with files and Components V2 cards. Preview your draft, confirm the target and edit your own webhook messages.",
+  "Embed Çıkarıcı": "Embed Extractor",
+  "Emojiler": "Emojis",
+  "Emojileri keşfet, arşivle ve sunucular arasında aktar.": "Discover, archive and transfer emojis between servers.",
+  "Erişebildiğin bir Discord mesajının bağlantısını yapıştır. Mesajda ve tepkilerde kullanılan özel emojileri önizle, saklamak istediklerini seç.": "Paste a link to an accessible Discord message. Preview custom emojis from the message and reactions, then choose which to keep.",
+  "JSON çıktısını panoya kopyala": "Copy JSON to your clipboard",
+  "JSON’a.": "to JSON.",
+  "Kanallar, roller": "Channels, roles",
+  "Kanalları kategoriye göre düzenle": "Organize channels by category",
+  "Kanalları, rolleri, izinleri ve otomasyonları yönet.": "Manage channels, roles, permissions and automations.",
+  "Kapat ×": "Close ×",
+  "Kullanıcı kimliğiyle profil bilgilerini görüntüle.": "View profile information by user ID.",
+  "Mesaj bağlantısından bulunan özel emojilerin seçim ekranı": "Selection of custom emojis found from a message link",
+  "Mesaj kartından": "From message cards",
+  "Mesajdan Emoji": "Message Emojis",
+  "Mesajdan emoji çıkarma ekranını büyüt": "Enlarge the message emoji extraction screen",
+  "Onaylayarak hedef sunucuya aktar": "Confirm and transfer to the target server",
+  "Proje": "Project",
+  "Rol ve üye izinlerini yönet": "Manage role and member permissions",
+  "Sabit ve hareketli emojileri ayıkla": "Extract static and animated emojis",
+  "Seçili aracın ekranını büyüt": "Enlarge the selected tool screenshot",
+  "Seçtiklerini ZIP olarak arşivle": "Archive selected emojis as ZIP",
+  "Seçtiğin kişilerin DM konuşmalarındaki mesajlarını toplu temizle.": "Clean messages in selected DM conversations in bulk.",
+  "Sohbet analizi ekranı": "Chat analysis screen",
+  "Sohbet arşivlerini ve kayıtlı sunucu şablonlarını yönet.": "Manage chat archives and saved server templates.",
+  "Sohbet yedekleri ve analiz": "Chat backups and analysis",
+  "Sunucu Yönetimi ekranını büyüt": "Enlarge the Server Management screen",
+  "Sunucu görsellerini ve çıkartmalarını indir.": "Download server images and stickers.",
+  "Sunucu izinlerini ve riskli yapılandırmaları incele.": "Review server permissions and risky configurations.",
+  "Sunucu kanallarını ve DM geçmişini yedekle. Arşivde kişiye, tarihe ve metne göre ara veya ZIP içindeki okuyucuyla çevrimdışı incele.": "Back up server channels and DM history. Search by person, date or text, or browse offline with the reader included in the ZIP.",
+  "Sunucu yapısını seçtiğin hedefe aktar.": "Transfer a server structure to your chosen target.",
+  "Sunucu yapısını şablon olarak kaydet": "Save the server structure as a template",
+  "Sunucu yönetimi, özel emojiler ve embed araçları bir arada.": "Server management, custom emojis and embed tools in one place.",
+  "Sunucu, dosya veya ZIP kaynağından da içe al": "Also import from a server, file or ZIP",
+  "Sunucu, kanal ve DM konuşmalarını incele, yedekle.": "Browse and back up server, channel and DM conversations.",
+  "Sunucunu yönet, mesajlardan özel emojileri ve embedleri çıkar. Discord araçların tek bir masaüstü uygulamasında.": "Manage your server and extract custom emojis and embeds from messages. Your Discord tools in one desktop app.",
+  "Topluluk": "Community",
+  "Tüm araçları göster": "Show all tools",
+  "Uygulama ekran görüntüsü": "Application screenshot",
+  "Uygulamanın içinde.": "Inside the app.",
+  "Vencord kurulum ekranı": "Vencord installation screen",
+  "Vencord veya Equicord kaynağını seç. Eklentilerini yönet, özel derlemeni hazırla ve kullandığın Discord sürümüne uygula.": "Choose Vencord or Equicord. Manage plugins, prepare your custom build and apply it to your Discord version.",
+  "Webhook Studio medya düzenleyicisi": "Webhook Studio media editor",
+  "Webhook mesajlarını tasarla ve önizle.": "Design and preview webhook messages.",
+  "Yapay zekâ yardımıyla işlemlerini planla.": "Plan operations with AI assistance.",
+  "emojileri al.": "from a message.",
+  "kontrol merkezi.": "control center.",
+  "ve izinler.": "and permissions.",
+  "Çoklu kanal oluşturma işleminin hedef ve kanal adı alanları": "Target and channel name fields for creating multiple channels",
+  "Öne çıkan araçlar": "Featured tools",
+  "Örnek embed": "Sample embed",
+  "Özellikler": "Features",
+  "Özellikleri keşfet": "Explore features",
+  "İstemci, tema ve eklenti araçlarını keşfet.": "Explore client, theme and plugin tools.",
+  "İçeriğe geç": "Skip to content"
+};
+
 </script>
-<script defer src="app.js">
+<script>
+(() => {
+  const key = 'discordasistan.website.language';
+  const dictionary = window.siteEnglish || {};
+  const root = document.documentElement;
+  let selected = null;
+  try { const saved = localStorage.getItem(key); if (saved === 'tr' || saved === 'en') selected = saved; } catch {}
+  let language = selected || fallback();
+  let ready = false;
+  const records = [];
+  function fallback() {
+    const locale = navigator.languages?.[0] || navigator.language || '';
+    const region = locale.match(/[-_]([a-z]{2})(?:$|-)/i)?.[1]?.toUpperCase();
+    if (region) return region === 'TR' ? 'tr' : 'en';
+    return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Istanbul' || /^tr(?:$|-)/i.test(locale) ? 'tr' : 'en';
+  }
+  function translate(value) {
+    if (language === 'tr') return value;
+    const normalized = value.replace(/\s+/g, ' ').trim();
+    if (Object.hasOwn(dictionary, normalized)) return value.replace(/\S[\s\S]*\S|\S/, dictionary[normalized]);
+    // Only the two example JSON values are translated; JSON keys remain intact.
+    return value.replaceAll('Topluluk buluşması', 'Community meetup').replaceAll('Cuma akşamı ses kanalında buluşuyoruz.', 'Join us in voice chat on Friday evening.');
+  }
+  function apply() {
+    root.lang = language;
+    for (const record of records) {
+      if (record.attribute) record.node.setAttribute(record.attribute, translate(record.value));
+      else record.node.nodeValue = translate(record.value);
+    }
+    document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+    document.dispatchEvent(new Event('languagechange'));
+    root.removeAttribute('data-language-loading');
+  }
+  function setLanguage(value) {
+    if (value !== 'tr' && value !== 'en') return;
+    selected = language = value;
+    try { localStorage.setItem(key, value); } catch {}
+    if (ready) apply();
+  }
+  window.siteLanguage = { translate, setLanguage, get language() { return language; } };
+  root.setAttribute('data-language-loading', '');
+  // Country lookup has a bounded wait. A manual choice always overrides its result.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1500);
+  const detection = selected ? Promise.resolve() : fetch('https://api.country.is/', {
+    signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
+  }).then(response => response.ok ? response.json() : null).then(result => {
+    if (!selected && /^[A-Z]{2}$/.test(result?.country)) language = result.country === 'TR' ? 'tr' : 'en';
+  }).catch(() => {}).finally(() => clearTimeout(timeout));
+  // Never leave content hidden if an unrelated script fails.
+  setTimeout(() => root.removeAttribute('data-language-loading'), 1800);
+  document.addEventListener('DOMContentLoaded', async () => {
+    const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.nodeValue.trim() && !node.parentElement.closest('script,style,[translate="no"]')) records.push({node, value: node.nodeValue});
+    }
+    document.querySelectorAll('[aria-label],[alt],[data-alt],meta[name="description"],meta[property^="og:"]').forEach(node => {
+      for (const attribute of ['aria-label','alt','data-alt','content']) {
+        if (node.hasAttribute(attribute) && !node.closest('[translate="no"]')) records.push({node, attribute, value: node.getAttribute(attribute)});
+      }
+    });
+    document.querySelectorAll('[data-language]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.language)));
+    ready = true;
+    await detection;
+    apply();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === key && (event.newValue === 'tr' || event.newValue === 'en')) {
+      selected = language = event.newValue;
+      if (ready) apply();
+    }
+  });
+})();
+
 </script>
+<script>
+window.siteConfig = { repositoryUrl: "https://github.com/ViqoleBoneless/discord-assistant" };
+
+
+</script>
+<script defer src="assets/gsap.min.js"></script>
 </head>
 <body><a class="skip" href="#icerik">İçeriğe geç</a>
 <header>
@@ -67,7 +976,7 @@
 <li>Risk uyarısını gör ve istersen indirmeyi iptal et</li>
 </ul>
 </div>
-<button class="shot" aria-label="İndirme koruması uyarısını büyüt"><img src="assets/screenshots/tr/download-protection.png" data-screenshot="download-protection" width="1196" height="841" alt="VirusTotal risk sonucu ve indirme seçenekleri"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
+<button class="shot" aria-label="İndirme koruması uyarısını büyüt"><img src="assets/screenshots/tr/download-protection.png?v=20261225-1" data-screenshot="download-protection" width="1196" height="841" alt="VirusTotal risk sonucu ve indirme seçenekleri"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
 </button>
 </article>
 <article class="feature" id="anti-beast" role="tabpanel" aria-labelledby="t-anti-beast" hidden>
@@ -80,7 +989,7 @@
 <li>Silmeyi onaylamadan önce eşleşmeleri gösterir</li>
 </ul>
 </div>
-<button class="shot" aria-label="Anti Beast ekranını büyüt"><img src="assets/screenshots/tr/anti-beast.png" data-screenshot="anti-beast" width="1440" height="1000" alt="Anti Beast ekranında örnek mesaj, saat aralığı ve görsel eşleşmeleri"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i></button>
+<button class="shot" aria-label="Anti Beast ekranını büyüt"><img src="assets/screenshots/tr/anti-beast.png?v=20261225-1" data-screenshot="anti-beast" width="1440" height="1000" alt="Anti Beast ekranında örnek mesaj, saat aralığı ve görsel eşleşmeleri"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i></button>
 </article>
 <article class="feature" id="sunucu" role="tabpanel" aria-labelledby="t-sunucu" hidden>
 <div>
@@ -92,7 +1001,7 @@
 <li>Sunucu yapısını şablon olarak kaydet</li>
 </ul>
 </div>
-<button class="shot" aria-label="Sunucu Yönetimi ekranını büyüt"><img src="assets/screenshots/tr/server-management.png" data-screenshot="server-management" width="1920" height="1080" alt="Sunucu Yönetimi ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
+<button class="shot" aria-label="Sunucu Yönetimi ekranını büyüt"><img src="assets/screenshots/tr/server-management.png?v=20261225-1" data-screenshot="server-management" width="1920" height="1080" alt="Sunucu Yönetimi ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
 </button>
 </article>
 <article class="feature" id="emoji" role="tabpanel" aria-labelledby="t-emoji" hidden>
@@ -105,7 +1014,7 @@
 <li>Sunucu, dosya veya ZIP kaynağından da içe al</li><li>Onaylayarak hedef sunucuya aktar</li>
 </ul>
 </div>
-<button class="shot" aria-label="Emoji arşivi ekranını büyüt"><img src="assets/screenshots/tr/emoji-archive.png" data-screenshot="emoji-archive" width="1920" height="1080" alt="Özel emojilerin seçildiği arşiv ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
+<button class="shot" aria-label="Emoji arşivi ekranını büyüt"><img src="assets/screenshots/tr/emoji-archive.png?v=20261225-1" data-screenshot="emoji-archive" width="1920" height="1080" alt="Özel emojilerin seçildiği arşiv ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
 </button>
 </article>
 <article class="feature" id="embed" role="tabpanel" aria-labelledby="t-embed" hidden>
@@ -118,7 +1027,7 @@
 <li>Dosya olarak dışa aktar</li>
 </ul>
 </div>
-<button class="shot" aria-label="Embed Çıkarıcı ekranını büyüt"><img src="assets/screenshots/tr/embed-extractor.png" data-screenshot="embed-extractor" width="1920" height="1080" alt="Embed Çıkarıcı ekranında kart önizlemesi ve JSON çıktısı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
+<button class="shot" aria-label="Embed Çıkarıcı ekranını büyüt"><img src="assets/screenshots/tr/embed-extractor.png?v=20261225-1" data-screenshot="embed-extractor" width="1920" height="1080" alt="Embed Çıkarıcı ekranında kart önizlemesi ve JSON çıktısı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
 </button>
 </article>
 </div>
@@ -141,7 +1050,7 @@
 <p>Vencord veya Equicord kaynağını seç. Eklentilerini yönet, özel derlemeni hazırla ve kullandığın Discord sürümüne uygula.</p>
 </details>
 </div>
-<button class="shot" id="tool-shot" aria-label="Seçili aracın ekranını büyüt"><img loading="lazy" src="assets/screenshots/tr/conversations.png" width="1920" height="1080" alt="Konuşmalar ve kanal yedekleme ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
+<button class="shot" id="tool-shot" aria-label="Seçili aracın ekranını büyüt"><img loading="lazy" src="assets/screenshots/tr/conversations.png?v=20261225-1" width="1920" height="1080" alt="Konuşmalar ve kanal yedekleme ekranı"><i aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8"></path><path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path><path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path><path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path></svg></i>
 </button>
 </div>
 <details class="catalog">
@@ -236,6 +1145,116 @@
 </div>
 </footer>
 <dialog aria-label="Uygulama ekran görüntüsü">
-<button class="close">Kapat ×</button><img src="assets/screenshots/tr/download-protection.png" alt="">
+<button class="close">Kapat ×</button><img src="assets/screenshots/tr/download-protection.png?v=20261225-1" alt="">
 </dialog>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+function showFeature(tab, animate = true) {
+  for (const item of tabs) {
+    const selected = item === tab;
+    item.setAttribute('aria-selected', String(selected));
+    item.tabIndex = selected ? 0 : -1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+  }
+  if (animate && motion.matches && window.gsap) {
+    gsap.fromTo(document.getElementById(tab.getAttribute('aria-controls')).children,
+      { y: 9, opacity: .6 }, { y: 0, opacity: 1, duration: .4, stagger: .05, overwrite: true });
+  }
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => {
+    showFeature(tab);
+    history.replaceState(null, '', '#' + tab.getAttribute('aria-controls'));
+  });
+  tab.addEventListener('keydown', event => {
+    const next = {ArrowLeft:(index+tabs.length-1)%tabs.length, ArrowRight:(index+1)%tabs.length, Home:0, End:tabs.length-1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  });
+});
+function syncFeature() {
+  const tab = tabs.find(item => '#' + item.getAttribute('aria-controls') === location.hash);
+  if (tab) {
+    showFeature(tab, false);
+    document.getElementById('ozellikler').scrollIntoView();
+  }
+}
+showFeature(tabs[0], false);
+syncFeature();
+window.addEventListener('hashchange', syncFeature);
+for (const link of document.querySelectorAll('.shortcuts a')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const id = link.hash.slice(1);
+    showFeature(document.getElementById('t-' + id));
+    history.pushState(null, '', link.hash);
+    document.getElementById('ozellikler').scrollIntoView();
+    document.getElementById('t-' + id).focus({preventScroll:true});
+  });
+}
+const repository = window.siteConfig?.repositoryUrl?.trim();
+if (repository && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(repository)) {
+  for (const link of document.querySelectorAll('.repo')) {
+    link.href = repository;
+  }
+}
+const tools = Array.from(document.querySelectorAll('.tool-list details'));
+const toolImage = document.querySelector('#tool-shot img');
+const featuredImages = document.querySelectorAll('.feature .shot img');
+const dialog = document.querySelector('dialog');
+const dialogImage = dialog.querySelector('img');
+let selectedTool = tools.find(detail => detail.open);
+let enlargedImage;
+
+function screenshotPath(name) {
+  const language = window.siteLanguage?.language || 'tr';
+  return `assets/screenshots/${language}/${name}.png?v=20261225-1`;
+}
+function updateToolImage() {
+  toolImage.src = screenshotPath(selectedTool.dataset.screenshot);
+  toolImage.alt = window.siteLanguage?.translate(selectedTool.dataset.alt) || selectedTool.dataset.alt;
+}
+function updateDialogImage() {
+  dialogImage.src = enlargedImage.src;
+  dialogImage.alt = enlargedImage.alt;
+}
+
+tools.forEach(detail => {
+  detail.addEventListener('toggle', () => {
+    if (!detail.open) return;
+    tools.filter(other => other !== detail).forEach(other => other.open = false);
+    selectedTool = detail;
+    updateToolImage();
+    if (motion.matches && window.gsap) gsap.fromTo(toolImage, {opacity:.65}, {opacity:1, duration:.3});
+  });
+});
+document.addEventListener('languagechange', () => {
+  for (const image of featuredImages) image.src = screenshotPath(image.dataset.screenshot);
+  updateToolImage();
+  if (dialog.open) updateDialogImage();
+});
+for (const shot of document.querySelectorAll('.shot')) {
+  shot.addEventListener('click', () => {
+    enlargedImage = shot.querySelector('img');
+    updateDialogImage();
+    dialog.showModal();
+  });
+}
+dialog.querySelector('button').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target === dialog) dialog.close();
+});
+if (window.gsap) {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.from('[data-enter]', {y:16, opacity:.35, duration:.72, stagger:.09, ease:'power3.out'});
+    gsap.from('.hero-art img', {y:28, scale:.96, rotation:-4, opacity:.5, duration:1.15, ease:'power3.out'});
+  });
+}
+
+});
+</script>
 </body></html>
